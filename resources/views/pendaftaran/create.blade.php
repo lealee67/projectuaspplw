@@ -2,6 +2,18 @@
 
 @section('content')
 
+@if (session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+
+        <button type="button"
+            class="btn-close position-absolute top-50 end-0 translate-middle-y me-3"
+            data-bs-dismiss="alert"
+            aria-label="Close">
+        </button>
+    </div>
+@endif
+
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-9">
@@ -16,7 +28,7 @@
                     {{-- pesan error --}}
                     @if ($errors->any())
                         <div class="alert alert-danger">
-                            <strong>Periksa kembali data lu:</strong>
+                            <strong>Periksa kembali data yang dimasukkan:</strong>
 
                             <ul class="mb-0 mt-2">
                                 @foreach ($errors->all() as $error)

@@ -10,6 +10,7 @@ use App\Http\Controllers\JadwalPertandinganController;
 use App\Http\Controllers\HasilPertandinganController;
 use App\Http\Controllers\TurnamenController;
 use App\Http\Controllers\PenetapanJuaraController;
+use App\Http\Controllers\VerifikasiPendaftaranController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -30,6 +31,13 @@ Route::middleware(['auth', 'role:panitia'])->group(function () {
     Route::get('/dashboard/panitia', function () {
         return view('panitia.dashboard');
     })->name('panitia.dashboard');
+
+    //verifikasi pendaftaran
+    Route::prefix('verifikasi-pendaftaran')->name('verifikasi-pendaftaran.')->group(function () {
+        Route::get('/', [VerifikasiPendaftaranController::class, 'index'])->name('index');
+        Route::get('/{pendaftaran}', [VerifikasiPendaftaranController::class, 'show'])->name('show');
+        Route::patch('/{pendaftaran}/status', [VerifikasiPendaftaranController::class, 'updateStatus'])->name('update-status');
+    });
 
     // crud games
     Route::resource('games', GameController::class)->except(['show']);

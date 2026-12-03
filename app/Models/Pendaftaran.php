@@ -7,11 +7,13 @@ use App\Models\User;
 
 class Pendaftaran extends Model
 {
-     protected $fillable = [
+    protected $table = 'pendaftaran';
+    protected $fillable = [
         'turnamen_id',
         'user_id',
         'nama_tim',
-        'status'
+        'status',
+        'alasan_penolakan'
     ];
 
     public function turnamen()
