@@ -67,3 +67,4 @@ Route::middleware(['auth', 'role:panitia,peserta'])->group(function () {
     Route::post('/pendaftaran', [PendaftaranController::class, 'store'])
         ->name('pendaftaran.store');
 });
+
