@@ -24,8 +24,8 @@ class HasilPertandinganController extends Controller
         $request->validate([
             'jadwal_pertandingan_id' => 'required|exists:jadwal_pertandingan,id|unique:hasil_pertandingan,jadwal_pertandingan_id',
             'turnamen_id' => 'required|exists:turnamen,id',
-            'skor_peserta_1' => 'required|unsignedInteger|min:0',
-            'skor_peserta_2' => 'required|unsignedInteger|min:0',
+            'skor_peserta_1' => 'required|integer|min:0',
+            'skor_peserta_2' => 'required|integer|min:0',
             'pemenang_pendaftaran_id' => 'required|exists:pendaftaran,id',
             'user_id' => 'required|exists:users,id',
         ]);
