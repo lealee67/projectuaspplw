@@ -32,7 +32,7 @@ class KategoriKompetisiController extends Controller
             'game_id' => 'required|exists:games,id',
             'nama_kategori' => 'required|string|max:100',
             'tipe_peserta' => 'required|string|max:20',
-            'minimal_anggota' => 'required|Integer|min:1',
+            'minimal_anggota' => 'required|integer|min:1',
             'maksimal_anggota' => 'required|integer|gte:minimal_anggota',
             'status' => 'required|string|max:20',
         ]);
