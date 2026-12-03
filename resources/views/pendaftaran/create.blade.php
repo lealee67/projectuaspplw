@@ -13,7 +13,7 @@
 
                 <div class="card-body">
 
-                    {{-- Pesan Error --}}
+                    {{-- pesan error --}}
                     @if ($errors->any())
                         <div class="alert alert-danger">
                             <strong>Periksa kembali data lu:</strong>
@@ -26,35 +26,31 @@
                         </div>
                     @endif
 
-                    {{-- Form Pendaftaran --}}
+                    {{-- form pendaftaran --}}
                     <form method="POST" action="{{ route('pendaftaran.store') }}">
                         @csrf
 
-                        {{-- Pilih Turnamen --}}
+                        {{-- pilihan turnamen --}}
                         <div class="mb-3">
                             <label class="form-label">Pilih Turnamen</label>
 
-                            <select name="turnamen_id" class="form-select" required>
+                            <select id="turnamen" name="turnamen_id" class="form-select" required>
                             <option value="">-- Pilih Turnamen --</option>
 
                             @foreach ($turnamen as $t)
 
                                 @php
-                                    $kategori = $kategoriKompetisi[$t->kategori_id] ?? null;
+                                    $kategori = $kategoriKompetisi[$t->kategori_kompetisi_id] ?? null;
                                 @endphp
 
                                 <option value="{{ $t->id }}"
+                                    data-kategori="{{ $kategori ? $kategori->nama_kategori : '' }}"
+                                    data-tipe-peserta="{{ $kategori ? $kategori->tipe_peserta : '' }}"
+                                    data-minimal-anggota="{{ $kategori ? $kategori->minimal_anggota : '' }}"
+                                    data-maksimal-anggota="{{ $kategori ? $kategori->maksimal_anggota : '' }}"
                                     {{ old('turnamen_id') == $t->id ? 'selected' : '' }}>
 
                                     {{ $t->nama_turnamen }}
-
-                                    @if ($kategori)
-                                        ({{ $kategori->nama_kategori }} -
-                                        {{ $kategori->tipe_peserta }},
-                                        {{ $kategori->minimal_anggota }}-{{ $kategori->maksimal_anggota }} anggota)
-                                    @else
-                                        (Kategori belum tersedia)
-                                    @endif
 
                                 </option>
 
@@ -62,21 +58,29 @@
                         </select>
                         </div>
 
-                        {{-- Nama Tim --}}
-                        <div class="mb-4">
+                        {{-- detail kategori kompetisi --}}
+                        <div id="detail-turnamen" style="display: none;">
+                            <p id="detail-kategori"></p>
+                            <p id="detail-minimal-anggota"></p>
+                            <p id="detail-maksimal-anggota"></p>
+                        </div>
+
+                        {{-- nama tim --}}
+                        <div class="mb-4" id="bagian-nama-tim" style="display: none;">
                             <label class="form-label">Nama Tim</label>
 
                             <input type="text"
+                                id="nama_tim"
                                 name="nama_tim"
                                 class="form-control"
                                 value="{{ old('nama_tim') }}"
-                                placeholder="Kosongkan jika kategori individu">
+                                placeholder=" ">
                         </div>
 
                         <hr>
 
-                        {{-- Data Anggota --}}
-                        <h5 class="mb-3">Data Anggota</h5>
+                        {{-- data anggota --}}
+                        <h5 class="mb-3" id="judul-data-anggota">Data Anggota</h5>
 
                         <div id="daftar-anggota">
 
@@ -84,10 +88,10 @@
 
                                 <div class="anggota-item border rounded p-3 mb-3">
 
-                                    <h6 class="mb-3">Anggota {{ $i + 1 }}</h6>
+                                    <h6 class="mb-3 judul-anggota">Anggota {{ $i + 1 }}</h6>
 
                                     <div class="mb-3">
-                                        <label class="form-label">Nama Anggota</label>
+                                        <label class="form-label label-nama-anggota">Nama Anggota</label>
 
                                         <input type="text"
                                             name="anggota[{{ $i }}][nama_anggota]"
@@ -106,7 +110,7 @@
                                             required>
                                     </div>
 
-                                    <div class="mb-3">
+                                    <div class="mb-3 bagian-posisi">
                                         <label class="form-label">Posisi</label>
 
                                         <input type="text"
@@ -116,7 +120,7 @@
                                     </div>
 
                                     <button type="button"
-                                        class="btn btn-outline-danger btn-sm"
+                                        class="btn btn-outline-danger btn-sm tombol-hapus-anggota"
                                         onclick="hapusAnggota(this)">
 
                                         Hapus Anggota
@@ -129,10 +133,11 @@
 
                         </div>
 
-                        {{-- Tombol --}}
+                        {{-- tombol --}}
                         <div class="d-flex justify-content-between align-items-center mt-4">
 
                             <button type="button"
+                                id="tombol-tambah-anggota"
                                 class="btn btn-outline-primary"
                                 onclick="tambahAnggota()">
 
@@ -157,22 +162,70 @@
 
 <script>
 
+    const dropdownTurnamen = document.getElementById('turnamen');
+    const detailTurnamen = document.getElementById('detail-turnamen');
+
+    dropdownTurnamen.addEventListener('change', function() {
+
+        const pilihan = dropdownTurnamen.selectedOptions[0];
+
+        if (dropdownTurnamen.value === '') {
+            detailTurnamen.style.display = 'none';
+            aturTombolAnggota();
+            return;
+        }
+
+        const kategori = pilihan.dataset.kategori;
+        const minimalAnggota = pilihan.dataset.minimalAnggota;
+        const maksimalAnggota = pilihan.dataset.maksimalAnggota;
+
+        document.getElementById('detail-kategori').textContent = `Kategori : ` + kategori;
+        document.getElementById('detail-minimal-anggota').textContent = `Minimal Anggota : ` + minimalAnggota;
+        document.getElementById('detail-maksimal-anggota').textContent = `Maksimal Anggota : ` + maksimalAnggota;
+
+        detailTurnamen.style.display = 'block';
+
+        aturTombolAnggota();
+
+    });
+
+    aturTombolAnggota();
+
     let nomorAnggota = {{ count(old('anggota', [['nama_anggota' => '', 'identitas_anggota' => '', 'posisi' => '']])) }};
 
-    // Menambah anggota
+    // nambah anggota sesuai ketentuan kategori
     function tambahAnggota() {
 
         let daftar = document.getElementById('daftar-anggota');
+        let pilihan = dropdownTurnamen.selectedOptions[0];
+
+    // turnamen harus sudah dipilih
+        if (dropdownTurnamen.value === '') {
+            alert('Pilih turnamen terlebih dahulu!');
+            return;
+        }
+
+        // batas maksimal anggota
+        let maksimal = Number(pilihan.dataset.maksimalAnggota);
+
+        // hitung anggota yang sudah ada
+        let jumlahAnggota = daftar.querySelectorAll('.anggota-item').length;
+
+        // cek jumlah anggota sudah mencapai batas atau belum
+        if (jumlahAnggota >= maksimal) {
+            alert('Jumlah anggota sudah mencapai batas maksimal!');
+            return;
+        }
 
         let anggotaBaru = document.createElement('div');
 
         anggotaBaru.className = 'anggota-item border rounded p-3 mb-3';
 
         anggotaBaru.innerHTML = `
-            <h6 class="mb-3">Anggota ${nomorAnggota + 1}</h6>
+            <h6 class="mb-3 judul-anggota">Anggota ${nomorAnggota + 1}</h6>
 
             <div class="mb-3">
-                <label class="form-label">Nama Anggota</label>
+                <label class="form-label  label-nama-anggota">Nama Anggota</label>
                 <input type="text"
                     name="anggota[${nomorAnggota}][nama_anggota]"
                     class="form-control"
@@ -187,7 +240,7 @@
                     required>
             </div>
 
-            <div class="mb-3">
+            <div class="mb-3 bagian-posisi">
                 <label class="form-label">Posisi</label>
                 <input type="text"
                     name="anggota[${nomorAnggota}][posisi]"
@@ -195,7 +248,7 @@
             </div>
 
             <button type="button"
-                class="btn btn-outline-danger btn-sm"
+                class="btn btn-outline-danger btn-sm tombol-hapus-anggota"
                 onclick="hapusAnggota(this)">
 
                 Hapus Anggota
@@ -208,21 +261,141 @@
         nomorAnggota++;
     }
 
-    // Menghapus anggota
+    // hapus anggota
     function hapusAnggota(tombol) {
 
         let daftar = document.getElementById('daftar-anggota');
 
-        if (daftar.children.length > 1) {
+        let pilihan = dropdownTurnamen.selectedOptions[0];
+
+        if (dropdownTurnamen.value === '') {
+            alert('Pilih turnamen terlebih dahulu!');
+            return;
+        }
+
+        let minimal = Number(pilihan.dataset.minimalAnggota);
+
+        let jumlahAnggota = daftar.querySelectorAll('.anggota-item').length;
+
+        if (jumlahAnggota > minimal) {
 
             tombol.closest('.anggota-item').remove();
 
         } else {
 
-            alert('Minimal harus ada satu anggota!');
-
+            alert('Jumlah anggota sudah mencapai batas minimal!');
         }
     }
 
+
+    function aturTombolAnggota() {
+
+        let bagianNamaTim = document.getElementById('bagian-nama-tim');
+        let inputNamaTim = document.getElementById('nama_tim');
+
+        let judulData = document.getElementById('judul-data-anggota');
+        let judulAnggota = document.querySelectorAll('.judul-anggota');
+        let labelNama = document.querySelectorAll('.label-nama-anggota');
+
+        let tombolTambah = document.getElementById('tombol-tambah-anggota');
+        let tombolHapus = document.querySelectorAll('.tombol-hapus-anggota');
+
+        let bagianPosisi = document.querySelectorAll('.bagian-posisi');
+        let inputPosisi = document.querySelectorAll('.bagian-posisi input');
+
+        let pilihan = dropdownTurnamen.selectedOptions[0];
+
+        // tampilan ketika belum memilih turnamen
+        if (dropdownTurnamen.value === '') {
+
+            judulData.textContent = 'Data Pendaftar';
+
+            judulAnggota.forEach(function(judul) {
+                judul.textContent = '';
+            });
+
+            labelNama.forEach(function(label) {
+                label.textContent = 'Nama Pendaftar';
+            });
+
+            bagianNamaTim.style.display = 'none';
+            bagianPosisi.forEach(function(bagian) {
+                bagian.style.display = 'none';
+            });
+
+            inputPosisi.forEach(function(input) {
+                input.disabled = true;
+            });
+
+            tombolTambah.style.display = 'none';
+            tombolHapus.forEach(function(tombol) {
+                tombol.style.display = 'none';
+            });
+
+            return;
+        }
+
+        let tipePeserta = pilihan.dataset.tipePeserta.toLowerCase();
+
+        // kategori individu
+        if (tipePeserta === 'individu') {
+
+            judulData.textContent = 'Data Pendaftar';
+
+            judulAnggota.forEach(function(judul) {
+                judul.textContent = '';
+            });
+
+            labelNama.forEach(function(label) {
+                label.textContent = 'Nama Pendaftar';
+            });
+
+            bagianNamaTim.style.display = 'none';
+            inputNamaTim.value = '';
+
+            bagianPosisi.forEach(function(bagian) {
+                bagian.style.display = 'none';
+            });
+
+            inputPosisi.forEach(function(input) {
+                input.disabled = true;
+                input.value = '';
+            });
+
+            tombolTambah.style.display = 'none';
+            tombolHapus.forEach(function(tombol) {
+                tombol.style.display = 'none';
+            });
+
+        } else {
+
+            // kategori tim
+            judulData.textContent = 'Data Anggota';
+
+            judulAnggota.forEach(function(judul, index) {
+                judul.textContent = 'Anggota ' + (index + 1);
+            });
+
+            labelNama.forEach(function(label) {
+                label.textContent = 'Nama Anggota';
+            });
+
+            bagianNamaTim.style.display = 'block';
+
+            bagianPosisi.forEach(function(bagian) {
+                bagian.style.display = 'block';
+            });
+
+            inputPosisi.forEach(function(input) {
+                input.disabled = false;
+            });
+
+            tombolTambah.style.display = 'inline-block';
+
+            tombolHapus.forEach(function(tombol) {
+                tombol.style.display = 'inline-block';
+            });
+        }
+    }
 </script>
 @endsection

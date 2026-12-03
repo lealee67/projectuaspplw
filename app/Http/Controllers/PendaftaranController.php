@@ -17,7 +17,7 @@ class PendaftaranController extends Controller
         $turnamen = Turnamen::where('status', 'dibuka')->get();
         $kategoriKompetisi = KategoriKompetisi::all()->keyBy('id');
 
-        return view('pendaftaran.create', compact('turnamen'));
+        return view('pendaftaran.create', compact('turnamen', 'kategoriKompetisi'));
     }
 
     public function store(Request $request){
