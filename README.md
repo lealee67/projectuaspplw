@@ -82,8 +82,6 @@ Peserta (Ketua)            Panitia
 
 Basis data terdiri dari **11 tabel**: 2 pendukung, 3 master, dan 6 tabel transaksi (T1 memakai pola header-detail).
 
-![ERD E-Tourney](docs/erd.png)
-<!-- TODO: export ERD ke docs/erd.png -->
 
 | Kelompok | Tabel |
 |---|---|
