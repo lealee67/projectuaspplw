@@ -61,6 +61,7 @@
                                         {{ __('Logout') }}
                                     </a>
 
+<<<<<<< Updated upstream
                                     <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                                         @csrf
                                     </form>
@@ -68,6 +69,110 @@
                             </li>
                         @endguest
                     </ul>
+=======
+    <main class="guest-main">
+        @yield('content')
+    </main>
+
+@else
+
+    <div class="app-layout">
+
+        <aside class="sidebar">
+
+            <a href="/" class="brand">ARCHAMP<span>.</span></a>
+
+            <div class="sidebar-label">MENU UTAMA</div>
+
+            <nav class="sidebar-menu">
+
+                @if($isPanitia)
+
+                    <a href="{{ route('panitia.dashboard') }}">
+                        <span>▦</span> Dashboard
+                    </a>
+
+                    <a href="{{ route('games.index') }}">
+                        <span>🎮</span> Kelola Game
+                    </a>
+
+                    <a href="{{ route('kategori-kompetisi.index') }}">
+                        <i data-lucide="swords" class="nav-icon"></i>
+                        <span>Kategori Kompetisi</span>
+                    </a>
+
+                    <a href="{{ route('verifikasi-pendaftaran.index') }}">
+                        <i data-lucide="list-checks" class="nav-icon"></i>
+                        <span>Verifikasi Pendaftaran</span>
+                    </a>
+
+                    <a href="{{ route('turnamen.index')}}">
+                        <i data-lucide="trophy" class="nav-icon"></i>
+                        <span>Turnamen</span>
+                    </a>
+
+                    <a href="{{ route('laporan.index')}}">
+                        <i data-lucide="file-bar-chart" class="nav-icon"></i>
+                        <span>Laporan Rekapitulasi</span>
+                    </a>
+
+                @else
+
+                    <a href="{{ route('peserta.dashboard') }}">
+                        <i data-lucide="layout-grid" style="font-size: 10px;"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="{{ route('kompetisi.index') }}">
+                        <i data-lucide="trophy" class="w-4 h-4"></i>
+                        <span>Turnamen</span>
+                    </a>
+
+                    <a href="{{ route('pendaftaran.index') }}">
+                        <i data-lucide="clipboard-list" class="nav-icon"></i>
+                        <span>Pendaftaran Saya</span>
+                    </a>
+
+                    <a href="#">
+                        <i data-lucide="calendar" class="nav-icon"></i>
+                        <span> Jadwal Pertandingan</span>
+                    </a>
+
+                    <a href="#">
+                       <i data-lucide="flag" class="nav-icon"></i>
+                        <span>Hasil Pertandingan</span>
+                    </a>
+
+                @endif
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="logout-btn">
+                        ↪ &nbsp; Logout
+                    </button>
+                </form>
+            </div>
+
+        </aside>
+
+        <div class="main-wrapper">
+
+            <header class="topbar">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        {{ strtoupper(substr(Auth::user()->nama ?? 'U', 0, 1)) }}
+                    </div>
+
+                    <div>
+                        <div class="user-name">
+                            {{ Auth::user()->nama ?? 'Pengguna' }}
+                        </div>
+                        <div class="user-role">{{ $role }}</div>
+                    </div>
+>>>>>>> Stashed changes
                 </div>
             </div>
         </nav>
@@ -77,4 +182,8 @@
         </main>
     </div>
 </body>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+    lucide.createIcons();
+</script>
 </html>

@@ -8,14 +8,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CekRole
 {
-    public function handle(Request $request, Closure $next, ...$roles): Response
-    {
-        $role = session('user_role');
+public function handle(Request $request, Closure $next, ...$roles): Response
+{
+    $role = $request->user()?->role?->nama_role;
 
-        if (in_array($role, $roles)) {
-            return $next($request);
-        }
+    if ($role && in_array($role, $roles, true)) {
+        return $next($request);
+    }
 
     abort(403, 'Akses ditolak.');
-    }
+}
 }

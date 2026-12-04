@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Auth;
 class PendaftaranController extends Controller
 {
     public function create(){
+        $turnamen = Turnamen::with('kategoriKompetisi')->where('status', 'dibuka')->get();
+        return view('pendaftaran.create', compact('turnamen'));
         $turnamen = Turnamen::where('status', 'dibuka')->get();
 
         return view('pendaftaran.create', compact('turnamen'));
@@ -40,9 +42,7 @@ class PendaftaranController extends Controller
         }
 
     // cari kategori kompetisi
-    $kategori = KategoriKompetisi::findOrFail(
-        $pilihanTurnamen->kategori_kompetisi_id
-    );
+    $kategori = $pilihanTurnamen->kategoriKompetisi;
 
     // cek jumlah anggota
     $jumlahAnggota = count($validated['anggota']);
@@ -71,8 +71,17 @@ class PendaftaranController extends Controller
         ]);
     }
 
-    return redirect()->route('pendaftaran.create')
+    return redirect()->route('pendaftaran.index')
         ->with('success', 'Pendaftaran berhasil dikirim!');
     }
+    public function index()
+{
+    $pendaftaran = Pendaftaran::with(['turnamen.kategoriKompetisi.game', 'detailPendaftaran'])
+        ->where('user_id', Auth::id())
+        ->latest()
+        ->paginate(10);
+
+    return view('pendaftaran.index', compact('pendaftaran'));
+}
 }
 
