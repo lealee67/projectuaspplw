@@ -24,8 +24,19 @@ class GameController extends Controller
     // siapin game baru
     public function store(Request $request)
     {
+
+        $request->merge(['nama_game' => trim($request->nama_game ?? '')]);
         $validated = $request->validate([
-            'nama_game' => 'required|string|max:100',
+            'nama_game' => [
+                'required',
+                'string',
+                'max:100',
+                function ($attribute, $value, $fail) {
+                    if (Game::whereRaw('LOWER(nama_game) = ?', [strtolower($value)])->exists()) {
+                        $fail('Game sudah terdaftar.');
+                    }
+                },
+            ],
             'developer' => 'required|string|max:100',
             'status' => 'required|in:aktif,nonaktif',
         ]);
@@ -47,13 +58,27 @@ class GameController extends Controller
     // update game
     public function update(Request $request, $id)
     {
+
+        $game = Game::findOrFail($id);
+        $request->merge(['nama_game' => trim($request->nama_game ?? '')]);
+
         $validated = $request->validate([
-            'nama_game' => 'required|string|max:100',
+            'nama_game' => [
+                'required',
+                'string',
+                'max:100',
+                function ($attribute, $value, $fail) use ($id) {
+                    if (Game::whereRaw('LOWER(nama_game) = ?', [strtolower($value)])
+                        ->where('id', '!=', $id)
+                        ->exists()) {
+                        $fail('Game sudah terdaftar.');
+                    }
+                },
+            ],
             'developer' => 'required|string|max:100',
             'status' => 'required|in:aktif,nonaktif',
         ]);
 
-        $game = Game::findOrFail($id);
         $game->update($validated);
 
         return redirect()->route('games.index')

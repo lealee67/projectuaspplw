@@ -11,11 +11,14 @@ use App\Http\Controllers\HasilPertandinganController;
 use App\Http\Controllers\TurnamenController;
 use App\Http\Controllers\PenetapanJuaraController;
 use App\Http\Controllers\VerifikasiPendaftaranController;
+use App\Http\Controllers\HomeController;
 
+// halaman utama
 Route::get('/', function () {
-    return view('welcome');
+    return view('guest.home');
 });
 
+// login dan regis
 Auth::routes();
 
 // dashboard peserta
@@ -46,16 +49,20 @@ Route::middleware(['auth', 'role:panitia'])->group(function () {
     Route::resource('kategori-kompetisi', KategoriKompetisiController::class);
 
     // crud jadwal pertandingan
-    Route::resource('jadwal-pertandingan', JadwalPertandinganController::class);
+    Route::resource('jadwal-pertandingan', JadwalPertandinganController::class)
+        ->except(['show']);
 
     // crud hasil pertandingan
-    Route::resource('hasil-pertandingan', HasilPertandinganController::class);
+    Route::resource('hasil-pertandingan', HasilPertandinganController::class)
+        ->except(['show']);
 
     // crud turnamen
     Route::resource('turnamen', TurnamenController::class)->except(['show']);
 
     // penetapan juara
-    Route::prefix('penetapan-juara')->name('penetapan-juara.')->group(function () {
+    Route::prefix('penetapan-juara')
+        ->name('penetapan-juara.')
+        ->group(function () {
             Route::get('/', [PenetapanJuaraController::class, 'index'])->name('index');
             Route::get('/{turnamen}', [PenetapanJuaraController::class, 'show'])->name('show');
             Route::post('/{turnamen}', [PenetapanJuaraController::class, 'store'])->name('store');
@@ -65,14 +72,28 @@ Route::middleware(['auth', 'role:panitia'])->group(function () {
 
 // pendaftaran untuk peserta dan panitia
 Route::middleware(['auth', 'role:panitia,peserta'])->group(function () {
-    Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])
+
+    Route::get('/home', [HomeController::class, 'index'])
         ->name('home');
 
-    // pendaftaran
+    Route::get('/daftar-turnamen', [TurnamenController::class, 'daftar'])
+        ->name('turnamen.daftar');
+
     Route::get('/pendaftaran/create', [PendaftaranController::class, 'create'])
         ->name('pendaftaran.create');
 
     Route::post('/pendaftaran', [PendaftaranController::class, 'store'])
         ->name('pendaftaran.store');
+});
+
+// informasi pertandingan untuk peserta dan panitia
+Route::middleware(['auth', 'role:panitia,peserta'])->group(function () {
+
+    Route::get('/jadwal-pertandingan', [JadwalPertandinganController::class, 'index'])
+        ->name('jadwal-pertandingan.index');
+
+    Route::get('/hasil-pertandingan', [HasilPertandinganController::class, 'index'])
+        ->name('hasil-pertandingan.index');
+
 });
 

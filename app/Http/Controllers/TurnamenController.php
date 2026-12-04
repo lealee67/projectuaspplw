@@ -22,6 +22,17 @@ class TurnamenController extends Controller
         return view('turnamen.index', compact('turnamen'));
     }
 
+    public function daftar(): View
+    {
+        $turnamen = Turnamen::with('kategoriKompetisi.game')
+            ->withCount('pendaftaran')
+            ->where('status', 'dibuka')
+            ->orderByDesc('id')
+            ->paginate(10);
+
+        return view('turnamen.daftar', compact('turnamen'));
+    }
+
     public function create(): View
     {
         return view('turnamen.create', [
