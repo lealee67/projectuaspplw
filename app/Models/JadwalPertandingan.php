@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Models;
@@ -24,6 +23,10 @@ class JadwalPertandingan extends Model
         'lokasi',
         'link_pertandingan',
         'status',
+    ];
+
+    protected $casts = [
+        'tanggal_pertandingan' => 'date',
     ];
 
     public function turnamen()
@@ -53,6 +56,6 @@ class JadwalPertandingan extends Model
 
     public function hasilPertandingan()
     {
-        return $this->hasOne(HasilPertandingan::class);
+        return $this->hasOne(HasilPertandingan::class, 'jadwal_pertandingan_id');
     }
 }

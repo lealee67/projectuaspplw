@@ -223,13 +223,15 @@
     <div class="dashboard-grid">
 
         <div class="dashboard-card">
-            <div class="card-icon">🎮</div>
+            <div class="card-icon">
+                <i data-lucide="gamepad2"></i>
+            </div>
             <h3>Kelola Game</h3>
             <p>
                 Kelola informasi game yang digunakan
                 dalam penyelenggaraan kompetisi.
             </p>
-            <a href="#" class="card-link">Kelola Game →</a>
+            <a href="{{ route('games.index') }}" class="card-link">Kelola Game →</a>
         </div>
 
         <div class="dashboard-card">
@@ -249,6 +251,18 @@
 
         <div class="dashboard-card">
             <div class="card-icon">
+                <i data-lucide="list-checks"></i>
+            </div>
+            <h3>Verifikasi Pendaftaran</h3>
+            <p>
+                Periksa dan kelola pendaftaran
+                peserta yang mengikuti kompetisi.
+            </p>
+            <a href="{{ route('verifikasi-pendaftaran.index') }}" class="card-link">Lihat Pendaftaran →</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">
                 <i data-lucide="trophy"></i>
             </div>
             <h3>Kelola Turnamen</h3>
@@ -257,18 +271,6 @@
                 turnamen e-sports.
             </p>
             <a href="{{route('turnamen.index')}}" class="card-link">Kelola Turnamen →</a>
-        </div>
-
-        <div class="dashboard-card">
-            <div class="card-icon">
-                <i data-lucide="clipboard-list"></i>
-            </div>
-            <h3>Verifikasi Pendaftaran</h3>
-            <p>
-                Periksa dan kelola pendaftaran
-                peserta yang mengikuti kompetisi.
-            </p>
-            <a href="#" class="card-link">Lihat Pendaftaran →</a>
         </div>
 
         <div class="dashboard-card">
@@ -285,7 +287,7 @@
 
         <div class="dashboard-card">
             <div class="card-icon">
-                <i data-lucide="file-bar-chart"></i>
+                <i data-lucide="flag"></i>
             </div>
             <h3>Hasil Pertandingan</h3>
             <p>
@@ -293,6 +295,17 @@
                 informasi perkembangan kompetisi.
             </p>
             <a href="#" class="card-link">Kelola Hasil →</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="file-text"></i>
+            </div>
+            <h3>Laporan Rekapitulasi</h3>
+            <p>
+                Buat Laporan Rekapitulasi Hasil Pertandingan
+            </p>
+            <a href="{{ route('laporan.index') }}" class="card-link">Lihat Laporan →</a>
         </div>
 
     </div>
@@ -308,22 +321,30 @@
 
             <a href="{{ route('kategori-kompetisi.index') }}"
                class="quick-item">
-                <span class="quick-icon">🏆</span>
+                <span class="quick-icon">
+                    <i data-lucide="swords"></i>
+                </span>
                 <span>Kategori Kompetisi</span>
             </a>
 
-            <a href="#" class="quick-item">
-                <span class="quick-icon">📅</span>
+            <a href="{{ route('turnamen.index') }}" class="quick-item">
+                <span class="quick-icon">
+                    <i data-lucide="trophy"></i>
+                </span>
                 <span>Jadwal Pertandingan</span>
             </a>
 
-            <a href="#" class="quick-item">
-                <span class="quick-icon">📊</span>
+            <a href="{{ route('laporan.index') }}" class="quick-item">
+                <span class="quick-icon">
+                    <i data-lucide="file-bar-chart"></i>
+                </span>
                 <span>Hasil Pertandingan</span>
             </a>
 
-            <a href="#" class="quick-item">
-                <span class="quick-icon">🎮</span>
+            <a href="{{ route('games.index') }}" class="quick-item">
+                <span class="quick-icon">
+                    <i data-lucide="gamepad-2"></i>
+                </span>
                 <span>Kelola Game</span>
             </a>
 

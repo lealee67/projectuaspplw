@@ -1,75 +1,323 @@
-<!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- CSRF Token -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>@yield('title', 'ARCHAMP')</title>
 
-    <!-- Fonts -->
-    <link rel="dns-prefetch" href="//fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Scripts -->
-    @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+    <style>
+        :root {
+            --navy: #17365D;
+            --navy-dark: #102946;
+            --gold: #F4B942;
+            --cream: #F7F8FA;
+            --white: #FFFFFF;
+            --text: #253247;
+            --muted: #7B8798;
+            --border: #E8ECF2;
+        }
+               * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+                a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+
+        /* NAVBAR GUEST */
+
+        .guest-navbar {
+            height: 76px;
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 7%;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--navy);
+        }
+
+        .brand span {
+            color: var(--gold);
+        }
+
+        .guest-menu {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .guest-menu a {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            transition: 0.2s;
+        }
+
+        .guest-menu a:hover {
+            color: var(--gold);
+        }
+
+        .guest-menu .login-btn {
+            color: var(--navy);
+        }
+
+
+        .guest-menu .register-btn:hover {
+            color: var(--gold);
+        }
+
+        /* AUTHENTICATED LAYOUT */
+
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 255px;
+            background: var(--navy);
+            color: white;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar .brand {
+            color: white;
+            padding: 0 12px 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .sidebar-label {
+            color: #AAB9CC;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 27px 12px 12px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 9px;
+            color: #D7E0EB;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,0.12);
+            color: var(--gold);
+        }
+
+        .sidebar-menu a.active {
+            border-left: 3px solid var(--gold);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .logout-btn {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #D7E0EB;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 9px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.12);
+            color: var(--gold);
+        }
+
+        /* MAIN CONTENT */
+
+        .main-wrapper {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 76px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 35px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #EEF2F8;
+            color: var(--navy);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 3px;
+            text-transform: capitalize;
+        }
+
+        main {
+            padding: 35px;
+        }
+
+        .guest-main {
+            min-height: calc(100vh - 76px);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 768px) {
+            .guest-navbar {
+                height: auto;
+                padding: 18px 5%;
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .guest-menu {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .guest-menu a {
+                font-size: 12px;
+            }
+
+            .app-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .sidebar .brand {
+                padding-bottom: 15px;
+            }
+
+            .sidebar-label {
+                padding-top: 15px;
+            }
+
+            .sidebar-menu {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .sidebar-menu a {
+                font-size: 11px;
+                padding: 9px;
+            }
+
+            .sidebar-bottom {
+                margin-top: 10px;
+            }
+
+            .topbar {
+                height: 65px;
+                padding: 0 18px;
+            }
+
+            main {
+                padding: 20px 16px;
+            }
+        }
+    </style>
+
+    @stack('styles')
 </head>
+
 <body>
-    <div id="app">
-        <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm">
-            <div class="container">
-                <a class="navbar-brand" href="{{ url('/') }}">
-                    {{ config('app.name', 'Laravel') }}
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
 
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <!-- Left Side Of Navbar -->
-                    <ul class="navbar-nav me-auto">
+@php
+    $role = strtolower((string) session('user_role'));
+    $isPanitia = $role === 'panitia';
+@endphp
 
-                    </ul>
+@guest
 
-                    <!-- Right Side Of Navbar -->
-                    <ul class="navbar-nav ms-auto">
-                        <!-- Authentication Links -->
-                        @guest
-                            @if (Route::has('login'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a>
-                                </li>
-                            @endif
+    <nav class="guest-navbar">
+        <a href="/" class="brand">ARCHAMP<span>.</span></a>
 
-                            @if (Route::has('register'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a>
-                                </li>
-                            @endif
-                        @else
-                            <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                    {{ Auth::user()->nama }}
-                                </a>
+        <div class="guest-menu">
+            <a href="/">Beranda</a>
+            <a href="/#tentang">Tentang</a>
+            <a href="/#fitur">Fitur</a>
+            <a href="{{ route('login') }}" class="login-btn">Login</a>
+            <a href="{{ route('register') }}" class="register-btn">Registrasi</a>
+        </div>
+    </nav>
 
-                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                    <a class="dropdown-item" href="{{ route('logout') }}"
-                                       onclick="event.preventDefault();
-                                                     document.getElementById('logout-form').submit();">
-                                        {{ __('Logout') }}
-                                    </a>
-
-<<<<<<< Updated upstream
-                                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                                        @csrf
-                                    </form>
-                                </div>
-                            </li>
-                        @endguest
-                    </ul>
-=======
     <main class="guest-main">
         @yield('content')
     </main>
@@ -85,67 +333,73 @@
             <div class="sidebar-label">MENU UTAMA</div>
 
             <nav class="sidebar-menu">
+            @if($isPanitia)
+                <a href="{{ route('panitia.dashboard') }}" class="{{ request()->routeIs('panitia.dashboard') ? 'active' : '' }}">
+                    <i data-lucide="layout-grid" class="nav-icon"></i>
+                    <span>Dashboard</span>
+                </a>
 
-                @if($isPanitia)
+                <a href="{{ route('games.index') }}" class="{{ request()->routeIs('games.*') ? 'active' : '' }}">
+                    <i data-lucide="gamepad-2" class="nav-icon"></i>
+                    <span>Kelola Game</span>
+                </a>
 
-                    <a href="{{ route('panitia.dashboard') }}">
-                        <span>▦</span> Dashboard
-                    </a>
+                <a href="{{ route('kategori-kompetisi.index') }}" class="{{ request()->routeIs('kategori-kompetisi.*') ? 'active' : '' }}">
+                    <i data-lucide="swords" class="nav-icon"></i>
+                    <span>Kategori Kompetisi</span>
+                </a>
 
-                    <a href="{{ route('games.index') }}">
-                        <span>🎮</span> Kelola Game
-                    </a>
+                <a href="{{ route('verifikasi-pendaftaran.index') }}" class="{{ request()->routeIs('verifikasi-pendaftaran.*') ? 'active' : '' }}">
+                    <i data-lucide="list-checks" class="nav-icon"></i>
+                    <span>Verifikasi Pendaftaran</span>
+                </a>
 
-                    <a href="{{ route('kategori-kompetisi.index') }}">
-                        <i data-lucide="swords" class="nav-icon"></i>
-                        <span>Kategori Kompetisi</span>
-                    </a>
+                <a href="{{ route('turnamen.index') }}" class="{{ request()->routeIs('turnamen.*') ? 'active' : '' }}">
+                    <i data-lucide="trophy" class="nav-icon"></i>
+                    <span>Kelola Turnamen</span>
+                </a>
 
-                    <a href="{{ route('verifikasi-pendaftaran.index') }}">
-                        <i data-lucide="list-checks" class="nav-icon"></i>
-                        <span>Verifikasi Pendaftaran</span>
-                    </a>
+                <a href="{{ route('jadwal-pertandingan.index') }}" class="{{ request()->routeIs('jadwal-pertandingan.*') ? 'active' : '' }}">
+                    <i data-lucide="calendar" class="nav-icon"></i>
+                    <span>Jadwal Pertandingan</span>
+                </a>
 
-                    <a href="{{ route('turnamen.index')}}">
-                        <i data-lucide="trophy" class="nav-icon"></i>
-                        <span>Turnamen</span>
-                    </a>
+                <a href="{{ route('hasil-pertandingan.index') }}" class="{{ request()->routeIs('hasil-pertandingan.*') ? 'active' : '' }}">
+                    <i data-lucide="flag" class="nav-icon"></i>
+                    <span>Hasil Pertandingan</span>
+                </a>
 
-                    <a href="{{ route('laporan.index')}}">
-                        <i data-lucide="file-bar-chart" class="nav-icon"></i>
-                        <span>Laporan Rekapitulasi</span>
-                    </a>
+                <a href="{{ route('laporan.index') }}" class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                    <i data-lucide="file-bar-chart" class="nav-icon"></i>
+                    <span>Laporan Rekapitulasi</span>
+                </a>
+            @else
+                <a href="{{ route('peserta.dashboard') }}" class="{{ request()->routeIs('peserta.dashboard') ? 'active' : '' }}">
+                    <i data-lucide="layout-grid" class="nav-icon"></i>
+                    <span>Dashboard</span>
+                </a>
 
-                @else
+                <a href="{{ route('kompetisi.index') }}" class="{{ request()->routeIs('kompetisi.*') ? 'active' : '' }}">
+                    <i data-lucide="trophy" class="nav-icon"></i>
+                    <span>Turnamen</span>
+                </a>
 
-                    <a href="{{ route('peserta.dashboard') }}">
-                        <i data-lucide="layout-grid" style="font-size: 10px;"></i>
-                        <span>Dashboard</span>
-                    </a>
+                <a href="{{ route('pendaftaran.index') }}" class="{{ request()->routeIs('pendaftaran.*') ? 'active' : '' }}">
+                    <i data-lucide="clipboard-list" class="nav-icon"></i>
+                    <span>Pendaftaran Saya</span>
+                </a>
 
-                    <a href="{{ route('kompetisi.index') }}">
-                        <i data-lucide="trophy" class="w-4 h-4"></i>
-                        <span>Turnamen</span>
-                    </a>
+               <a href="{{ route('jadwal-pertandingan.index') }}" class="{{ request()->routeIs('jadwal-pertandingan.*') ? 'active' : '' }}">
+                    <i data-lucide="calendar" class="nav-icon"></i>
+                    <span>Jadwal Pertandingan</span>
+                </a>
 
-                    <a href="{{ route('pendaftaran.index') }}">
-                        <i data-lucide="clipboard-list" class="nav-icon"></i>
-                        <span>Pendaftaran Saya</span>
-                    </a>
-
-                    <a href="#">
-                        <i data-lucide="calendar" class="nav-icon"></i>
-                        <span> Jadwal Pertandingan</span>
-                    </a>
-
-                    <a href="#">
-                       <i data-lucide="flag" class="nav-icon"></i>
-                        <span>Hasil Pertandingan</span>
-                    </a>
-
-                @endif
-
-            </nav>
+                <a href="{{ route('hasil-pertandingan.index') }}" class="{{ request()->routeIs('hasil-pertandingan.index') ? 'active' : '' }}">
+                    <i data-lucide="flag" class="nav-icon"></i>
+                    <span>Hasil Pertandingan</span>
+                </a>
+            @endif
+        </nav>
 
             <div class="sidebar-bottom">
                 <form action="{{ route('logout') }}" method="POST">
@@ -172,18 +426,23 @@
                         </div>
                         <div class="user-role">{{ $role }}</div>
                     </div>
->>>>>>> Stashed changes
                 </div>
-            </div>
-        </nav>
+            </header>
 
-        <main class="py-4">
-            @yield('content')
-        </main>
+            <main>
+                @yield('content')
+            </main>
+
+        </div>
+
     </div>
-</body>
+
+@endguest
+
 <script src="https://unpkg.com/lucide@latest"></script>
 <script>
     lucide.createIcons();
 </script>
+
+</body>
 </html>

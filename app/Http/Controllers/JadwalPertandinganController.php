@@ -1,45 +1,133 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\JadwalPertandingan;
+use App\Models\Pendaftaran;
+use App\Models\Turnamen;
+use App\Services\BracketService;
+use DomainException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
+/**
+ * T3 - Jadwal Pertandingan (bracket single elimination)
+ */
 class JadwalPertandinganController extends Controller
 {
-    // Menampilkan seluruh jadwal pertandingan
-    public function index()
+    public function __construct(private BracketService $bracket)
     {
-        $jadwal = JadwalPertandingan::all();
-
-        return response()->json([
-            'message' => 'Data jadwal pertandingan berhasil ditampilkan',
-            'data' => $jadwal
-        ], 200);
     }
 
-    // Menambahkan jadwal pertandingan
-    public function store(Request $request)
+    /** Pilih turnamen, lalu lihat bracket dan jadwalnya */
+    public function index(Request $request): View
     {
-        $validated = $request->validate([
-            'turnamen_id' => 'required|exists:turnamen,id',
-            'peserta_1_id' => 'required|exists:pendaftaran,id',
-            'peserta_2_id' => 'required|different:peserta_1_id|exists:pendaftaran,id',
-            'next_match_id' => 'nullable|exists:jadwal_pertandingan,id',
-            'next_match_slot' => 'nullable|string|max:20',
-            'user_id' => 'required|exists:users,id',
-            'tanggal_pertandingan' => 'required|date',
-            'jam_pertandingan' => 'required',
-            'mode_pelaksanaan' => 'required|string|max:20',
-            'lokasi' => 'nullable|string',
-            'link_pertandingan' => 'nullable|url',
-            'status' => 'required|string|max:20',
+        $turnamenId = $request->integer('turnamen_id');
+        $turnamen = $turnamenId
+            ? Turnamen::with('kategoriKompetisi.game')->find($turnamenId)
+            : null;
+
+        return view('jadwal-pertandingan.index', [
+            'daftarTurnamen' => Turnamen::orderByDesc('id')->get(['id', 'nama_turnamen']),
+            'turnamen'       => $turnamen,
+            'rounds'         => $turnamen ? $this->bracket->rondePerTurnamen($turnamen->id) : collect(),
+            'jumlahDiterima' => $turnamen
+                ? Pendaftaran::where('turnamen_id', $turnamen->id)
+                    ->where('status', BracketService::STATUS_DITERIMA)->count()
+                : 0,
+        ]);
+    }
+
+    /** Susun bracket otomatis */
+    public function generate(Turnamen $turnamen): RedirectResponse
+    {
+        try {
+            $jumlah = $this->bracket->generate($turnamen, Auth::id());
+        } catch (DomainException $e) {
+            return redirect()->route('jadwal-pertandingan.index', ['turnamen_id' => $turnamen->id])
+                ->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('jadwal-pertandingan.index', ['turnamen_id' => $turnamen->id])
+            ->with('success', "Bracket berhasil disusun ($jumlah pertandingan). Atur tanggal, jam, dan lokasi tiap pertandingan lewat tombol Edit.");
+    }
+
+    /** Hapus semua jadwal turnamen (selama belum ada hasil) */
+    public function reset(Turnamen $turnamen): RedirectResponse
+    {
+        try {
+            $this->bracket->reset($turnamen);
+        } catch (DomainException $e) {
+            return redirect()->route('jadwal-pertandingan.index', ['turnamen_id' => $turnamen->id])
+                ->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('jadwal-pertandingan.index', ['turnamen_id' => $turnamen->id])
+            ->with('success', 'Jadwal berhasil direset.');
+    }
+
+    public function edit($id)
+    {
+        $jadwal = $this->bracket->detail((int) $id);
+        abort_if(! $jadwal, 404);
+
+        if ($jadwal->hasil_id) {
+            return redirect()->route('jadwal-pertandingan.index', ['turnamen_id' => $jadwal->turnamen_id])
+                ->with('error', 'Pertandingan yang sudah memiliki hasil tidak dapat diubah jadwalnya.');
+        }
+
+        return view('jadwal-pertandingan.edit', [
+            'jadwal'   => $jadwal,
+            'turnamen' => Turnamen::findOrFail($jadwal->turnamen_id),
+        ]);
+    }
+
+    public function update(Request $request, $id): RedirectResponse
+    {
+        $jadwal = JadwalPertandingan::with('turnamen')->findOrFail($id);
+        $turnamen = $jadwal->turnamen;
+
+        if ($jadwal->status === BracketService::STATUS_SELESAI) {
+            return redirect()->route('jadwal-pertandingan.index', ['turnamen_id' => $turnamen->id])
+                ->with('error', 'Pertandingan yang sudah selesai tidak dapat diubah jadwalnya.');
+        }
+
+        $data = $request->validate([
+            'tanggal_pertandingan' => [
+                'required', 'date',
+                'after_or_equal:' . $turnamen->tanggal_mulai->toDateString(),
+                'before_or_equal:' . $turnamen->tanggal_selesai->toDateString(),
+            ],
+            'jam_pertandingan'  => ['required', 'date_format:H:i'],
+            'mode_pelaksanaan'  => ['required', Rule::in(['online', 'offline'])],
+            'lokasi'            => ['nullable', 'string', 'max:255', 'required_if:mode_pelaksanaan,offline'],
+            'link_pertandingan' => ['nullable', 'url', 'max:255'],
+        ], [
+            'required'                       => ':attribute wajib diisi.',
+            'tanggal_pertandingan.after_or_equal'  => 'Tanggal pertandingan tidak boleh sebelum tanggal mulai turnamen (' . $turnamen->tanggal_mulai->format('d/m/Y') . ').',
+            'tanggal_pertandingan.before_or_equal' => 'Tanggal pertandingan tidak boleh setelah tanggal selesai turnamen (' . $turnamen->tanggal_selesai->format('d/m/Y') . ').',
+            'jam_pertandingan.date_format'   => 'Format jam harus JJ:MM.',
+            'lokasi.required_if'             => 'Lokasi wajib diisi untuk pertandingan offline.',
+            'url'                            => 'Link pertandingan harus berupa URL yang valid (diawali http:// atau https://).',
+        ], [
+            'tanggal_pertandingan' => 'Tanggal pertandingan',
+            'jam_pertandingan'     => 'Jam pertandingan',
+            'mode_pelaksanaan'     => 'Mode pelaksanaan',
         ]);
 
-        $jadwal = JadwalPertandingan::create($validated);
+        // Online: tidak butuh lokasi. Offline: tidak butuh link.
+        if ($data['mode_pelaksanaan'] === 'online') {
+            $data['lokasi'] = null;
+        } else {
+            $data['link_pertandingan'] = null;
+        }
 
-        return response()->json([
-            'message' => 'Jadwal pertandingan berhasil ditambahkan',
-            'data' => $jadwal
-        ], 201);
+        $jadwal->update($data);
+
+        return redirect()->route('jadwal-pertandingan.index', ['turnamen_id' => $turnamen->id])
+            ->with('success', 'Jadwal pertandingan berhasil diperbarui.');
     }
 }

@@ -1,19 +1,21 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\PendaftaranController;
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\HasilPertandinganController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\JadwalPertandinganController;
+use App\Http\Controllers\KategoriKompetisiController;
+use App\Http\Controllers\KompetisiController;
+use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\PenetapanJuaraController;
 use App\Http\Controllers\TurnamenController;
-use App\Http\Controllers\KompetisiController;
 use App\Http\Controllers\VerifikasiPendaftaranController;
-use App\Http\Controllers\LaporanController;
-use App\Http\Controllers\JadwalPertandinganController;
-use App\Http\Controllers\HasilPertandinganController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('guest.home');
 });
 
 Auth::routes();
@@ -36,33 +38,42 @@ Route::middleware(['auth', 'role:panitia'])->group(function () {
     Route::resource('games', GameController::class)->except(['show']);
 
     // crud kategori kompetisi
-    Route::resource('kategori-kompetisi', 'App\\Http\\Controllers\\KategoriKompetisiController');
-
-    // crud jadwal pertandingan
-    Route::resource('jadwal-pertandingan', JadwalPertandinganController::class);
-
-    // crud hasil pertandingan
-    Route::resource('hasil-pertandingan', HasilPertandinganController::class);
+    Route::resource('kategori-kompetisi', KategoriKompetisiController::class);
 
     // crud turnamen
-    Route::resource('turnamen', TurnamenController::class)->except(['show']);
+    // 'parameters' WAJIB: tanpa ini Laravel membuat {turnaman} dan model binding gagal
+    Route::resource('turnamen', TurnamenController::class)
+        ->except(['show'])
+        ->parameters(['turnamen' => 'turnamen']);
 
-    // penetapan juara
-    Route::prefix('penetapan-juara')
-        ->name('penetapan-juara.')
-        ->group(function () {
-            Route::get('/', [PenetapanJuaraController::class, 'index'])->name('index');
-            Route::get('/{turnamen}', [PenetapanJuaraController::class, 'show'])->name('show');
-            Route::post('/{turnamen}', [PenetapanJuaraController::class, 'store'])->name('store');
-            Route::delete('/{turnamen}', [PenetapanJuaraController::class, 'destroy'])->name('destroy');
-        });
-
-    // verifikasi pendaftaran
+    // verifikasi pendaftaran (T2)
     Route::prefix('verifikasi-pendaftaran')->name('verifikasi-pendaftaran.')->group(function () {
-    Route::get('/', [VerifikasiPendaftaranController::class, 'index'])->name('index');
-    Route::get('/{pendaftaran}', [VerifikasiPendaftaranController::class, 'show'])->name('show');
-    Route::patch('/{pendaftaran}/status', [VerifikasiPendaftaranController::class, 'updateStatus'])->name('update-status');
-        });
+        Route::get('/', [VerifikasiPendaftaranController::class, 'index'])->name('index');
+        Route::get('/{pendaftaran}', [VerifikasiPendaftaranController::class, 'show'])->name('show');
+        Route::patch('/{pendaftaran}/status', [VerifikasiPendaftaranController::class, 'updateStatus'])->name('update-status');
+    });
+
+    // T3 - Jadwal pertandingan
+    // (route kustom harus ditulis SEBELUM resource)
+    Route::post('/jadwal-pertandingan/generate/{turnamen}', [JadwalPertandinganController::class, 'generate'])
+        ->name('jadwal-pertandingan.generate');
+    Route::delete('/jadwal-pertandingan/reset/{turnamen}', [JadwalPertandinganController::class, 'reset'])
+        ->name('jadwal-pertandingan.reset');
+    Route::resource('jadwal-pertandingan', JadwalPertandinganController::class)
+        ->only(['index', 'edit', 'update']);
+
+    // T4 - Hasil pertandingan
+    Route::resource('hasil-pertandingan', HasilPertandinganController::class)
+        ->only(['index', 'create', 'store', 'destroy']);
+    Route::resource('hasil-pertandingan', HasilPertandinganController::class);
+
+    // penetapan juara (T5)
+    Route::prefix('penetapan-juara')->name('penetapan-juara.')->group(function () {
+        Route::get('/', [PenetapanJuaraController::class, 'index'])->name('index');
+        Route::get('/{turnamen}', [PenetapanJuaraController::class, 'show'])->name('show');
+        Route::post('/{turnamen}', [PenetapanJuaraController::class, 'store'])->name('store');
+        Route::delete('/{turnamen}', [PenetapanJuaraController::class, 'destroy'])->name('destroy');
+    });
 
     // laporan rekapitulasi
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
@@ -70,47 +81,14 @@ Route::middleware(['auth', 'role:panitia'])->group(function () {
 
 // pendaftaran untuk peserta dan panitia
 Route::middleware(['auth', 'role:panitia,peserta'])->group(function () {
-    Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])
-        ->name('home');
+    Route::get('/home', [HomeController::class, 'index'])->name('home');
 
-    // pendaftaran
-    Route::get('/pendaftaran/create', [PendaftaranController::class, 'create'])
-        ->name('pendaftaran.create');
-
-    Route::post('/pendaftaran', [PendaftaranController::class, 'store'])
-        ->name('pendaftaran.store');
-
-    Route::get('/pendaftaran', [PendaftaranController::class, 'index'])
-    ->name('pendaftaran.index');
+    Route::get('/pendaftaran', [PendaftaranController::class, 'index'])->name('pendaftaran.index');
+    Route::get('/pendaftaran/create', [PendaftaranController::class, 'create'])->name('pendaftaran.create');
+    Route::post('/pendaftaran', [PendaftaranController::class, 'store'])->name('pendaftaran.store');
 });
 
-
-// crud games khusus panitia
-Route::middleware(['auth', 'role:panitia'])->group(function () {
-    Route::resource('games', GameController::class)->except(['show']);
-});
-
-Route::middleware(['auth', 'role:panitia'])
-    ->prefix('penetapan-juara')
-    ->name('penetapan-juara.')
-    ->group(function () {
-        Route::get('/', [PenetapanJuaraController::class, 'index'])->name('index');
-        Route::get('/{turnamen}', [PenetapanJuaraController::class, 'show'])->name('show');
-        Route::post('/{turnamen}', [PenetapanJuaraController::class, 'store'])->name('store');
-        Route::delete('/{turnamen}', [PenetapanJuaraController::class, 'destroy'])->name('destroy');
-        Route::resource('turnamen', TurnamenController::class)
-        ->except(['show'])
-        // Paksa nama parameter agar route model binding tidak salah tebak
-        ->parameters(['turnamen' => 'turnamen']);
-    });
-
-Route::middleware(['auth', 'role:panitia'])->group(function () {
-    Route::resource('turnamen', TurnamenController::class)
-        ->except(['show'])
-        // Paksa nama parameter agar route model binding tidak salah tebak
-        ->parameters(['turnamen' => 'turnamen']);
-});
-
+// halaman turnamen untuk semua user yang login
 Route::middleware('auth')
     ->prefix('kompetisi')
     ->name('kompetisi.')

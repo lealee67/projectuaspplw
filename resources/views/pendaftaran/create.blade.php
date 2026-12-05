@@ -1,13 +1,7 @@
+@extends('layouts.app')
 
-<h2>Form Pendaftaran Turnamen Archamp</h2>
+@section('content')
 
-<<<<<<< Updated upstream
-@if ($errors->any())
-    @foreach ($errors->all() as $e)
-        <p>{{ $e }}</p>
-    @endforeach
-@endif
-=======
 @if (session('success'))
     <div class="alert alert-success">
         {{ session('success') }}
@@ -23,45 +17,27 @@
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-9">
->>>>>>> Stashed changes
 
-<form method="POST" action="/pendaftaran">
-    @csrf
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h4 class="mb-0">Pendaftaran Turnamen</h4>
+                </div>
 
-    <label>Pilih Turnamen</label>
-    <select name="turnamen_id">
-        <option value="">-- Pilih Turnamen --</option>
+                <div class="card-body">
 
-<<<<<<< Updated upstream
-        @foreach ($turnamen as $t)
-            <option value="{{ $t->id }}"
-                {{ old('turnamen_id') == $t->id ? 'selected' : '' }}>
-                {{ $t->nama_turnamen }}
-            </option>
-        @endforeach
-    </select>
-=======
                     {{-- pesan error --}}
                     @if ($errors->any())
                         <div class="alert alert-danger">
                             <strong>Periksa kembali data yang dimasukkan:</strong>
->>>>>>> Stashed changes
 
-    @error('turnamen_id')
-        <p>{{ $message }}</p>
-    @enderror
+                            <ul class="mb-0 mt-2">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
-<<<<<<< Updated upstream
-    <br>
-
-    <label>Nama Tim (kosongkan jika individu)</label>
-    <input type="text" name="nama_tim"
-        value="{{ old('nama_tim') }}">
-
-    @error('nama_tim')
-        <p>{{ $message }}</p>
-    @enderror
-=======
                     {{-- form pendaftaran --}}
                     <form method="POST" action="{{ route('pendaftaran.store') }}">
                         @csrf
@@ -72,18 +48,9 @@
 
                             <select id="turnamen" name="turnamen_id" class="form-select" required>
                             <option value="">-- Pilih Turnamen --</option>
->>>>>>> Stashed changes
 
-    <br>
+                            @foreach ($turnamen as $t)
 
-<<<<<<< Updated upstream
-    <hr>
-    <h3>Data Anggota</h3>
-
-    <label>Nama Anggota</label>
-    <input type="text" name="anggota[0][nama_anggota]"
-        value="{{ old('anggota.0.nama_anggota') }}">
-=======
                                 @php
                                     $kategori = $kategoriKompetisi[$t->kategori_kompetisi_id] ?? null;
                                 @endphp
@@ -94,37 +61,15 @@
                                     data-minimal-anggota="{{ $kategori ? $kategori->minimal_anggota : '' }}"
                                     data-maksimal-anggota="{{ $kategori ? $kategori->maksimal_anggota : '' }}"
                                     {{ old('turnamen_id') == $t->id ? 'selected' : '' }}>
->>>>>>> Stashed changes
 
-    @error('anggota.0.nama_anggota')
-        <p>{{ $message }}</p>
-    @enderror
+                                    {{ $t->nama_turnamen }}
 
-<<<<<<< Updated upstream
-    <br>
-
-    <label>Nomor Identitas Anggota</label>
-    <input type="text" name="anggota[0][identitas_anggota]"
-        value="{{ old('anggota.0.identitas_anggota') }}">
-=======
                                 </option>
->>>>>>> Stashed changes
 
-    @error('anggota.0.identitas_anggota')
-        <p>{{ $message }}</p>
-    @enderror
+                             @endforeach
+                        </select>
+                        </div>
 
-<<<<<<< Updated upstream
-    <br>
-
-    <label>Posisi</label>
-    <input type="text" name="anggota[0][posisi]"
-        value="{{ old('anggota.0.posisi') }}">
-
-    <br>
-    <button type="submit">Daftar</button>
-</form>
-=======
                         {{-- detail kategori kompetisi --}}
                         <div id="detail-turnamen" style="display: none;">
                             <p id="detail-kategori"></p>
@@ -262,71 +207,78 @@
 
     // nambah anggota sesuai ketentuan kategori
     function tambahAnggota() {
+    const dropdown = document.getElementById('turnamen');
+    const daftar = document.getElementById('daftar-anggota');
 
-        let daftar = document.getElementById('daftar-anggota');
-        let pilihan = dropdownTurnamen.selectedOptions[0];
-
-    // turnamen harus sudah dipilih
-        if (dropdownTurnamen.value === '') {
-            alert('Pilih turnamen terlebih dahulu!');
-            return;
-        }
-
-        // batas maksimal anggota
-        let maksimal = Number(pilihan.dataset.maksimalAnggota);
-
-        // hitung anggota yang sudah ada
-        let jumlahAnggota = daftar.querySelectorAll('.anggota-item').length;
-
-        // cek jumlah anggota sudah mencapai batas atau belum
-        if (jumlahAnggota >= maksimal) {
-            alert('Jumlah anggota sudah mencapai batas maksimal!');
-            return;
-        }
-
-        let anggotaBaru = document.createElement('div');
-
-        anggotaBaru.className = 'anggota-item border rounded p-3 mb-3';
-
-        anggotaBaru.innerHTML = `
-            <h6 class="mb-3 judul-anggota">Anggota ${nomorAnggota + 1}</h6>
-
-            <div class="mb-3">
-                <label class="form-label  label-nama-anggota">Nama Anggota</label>
-                <input type="text"
-                    name="anggota[${nomorAnggota}][nama_anggota]"
-                    class="form-control"
-                    required>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Nomor Identitas</label>
-                <input type="text"
-                    name="anggota[${nomorAnggota}][identitas_anggota]"
-                    class="form-control"
-                    required>
-            </div>
-
-            <div class="mb-3 bagian-posisi">
-                <label class="form-label">Posisi</label>
-                <input type="text"
-                    name="anggota[${nomorAnggota}][posisi]"
-                    class="form-control">
-            </div>
-
-            <button type="button"
-                class="btn btn-outline-danger btn-sm tombol-hapus-anggota"
-                onclick="hapusAnggota(this)">
-
-                Hapus Anggota
-
-            </button>
-        `;
-
-        daftar.appendChild(anggotaBaru);
-
-        nomorAnggota++;
+    if (!dropdown || !daftar) {
+        console.error('Elemen #turnamen atau #daftar-anggota tidak ditemukan');
+        return;
     }
+
+    if (!dropdown.value) {
+        alert('Pilih turnamen terlebih dahulu!');
+        return;
+    }
+
+    const pilihan = dropdown.selectedOptions[0];
+    const rawMaks = pilihan.dataset.maksimalAnggota;
+    const maksimal = Number(rawMaks);
+
+    // Cek jika atribut data-maksimal-anggota kosong atau bukan angka valid
+    if (!rawMaks || Number.isNaN(maksimal) || maksimal <= 0) {
+        alert('Batas maksimal anggota turnamen ini belum terbaca!');
+        return;
+    }
+
+    const jumlahAnggota = daftar.querySelectorAll('.anggota-item').length;
+
+    if (jumlahAnggota >= maksimal) {
+        alert(`Jumlah anggota sudah mencapai batas maksimal (${maksimal})!`);
+        return;
+    }
+
+    const indexBaru = jumlahAnggota;
+    const anggotaBaru = document.createElement('div');
+    anggotaBaru.className = 'anggota-item border rounded p-3 mb-3';
+    anggotaBaru.innerHTML = `
+        <h6 class="mb-3 judul-anggota">Anggota ${indexBaru + 1}</h6>
+
+        <div class="mb-3">
+            <label class="form-label label-nama-anggota">Nama Anggota</label>
+            <input type="text"
+                name="anggota[${indexBaru}][nama_anggota]"
+                class="form-control input-nama-anggota"
+                required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Nomor Identitas</label>
+            <input type="text"
+                name="anggota[${indexBaru}][identitas_anggota]"
+                class="form-control input-identitas-anggota"
+                required>
+        </div>
+
+        <div class="mb-3 bagian-posisi">
+            <label class="form-label">Posisi</label>
+            <input type="text"
+                name="anggota[${indexBaru}][posisi]"
+                class="form-control input-posisi">
+        </div>
+
+        <button type="button"
+            class="btn btn-outline-danger btn-sm tombol-hapus-anggota"
+            onclick="hapusAnggota(this)">
+            Hapus Anggota
+        </button>
+    `;
+
+    daftar.appendChild(anggotaBaru);
+
+    if (typeof aturTombolAnggota === 'function') {
+        aturTombolAnggota();
+    }
+}
 
     // hapus anggota
     function hapusAnggota(tombol) {
@@ -466,4 +418,3 @@
     }
 </script>
 @endsection
->>>>>>> Stashed changes

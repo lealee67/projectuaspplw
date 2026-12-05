@@ -8,11 +8,12 @@ use App\Models\User;
 class Pendaftaran extends Model
 {
     protected $table = 'pendaftaran';
-     protected $fillable = [
+
+    protected $fillable = [
         'turnamen_id',
         'user_id',
         'nama_tim',
-        'status'
+        'status',
     ];
 
     public function turnamen()
@@ -24,6 +25,7 @@ class Pendaftaran extends Model
     {
         return $this->belongsTo(User::class);
     }
+
     public function detailPendaftaran()
     {
         return $this->hasMany(DetailPendaftaran::class);
