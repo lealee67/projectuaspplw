@@ -130,4 +130,34 @@ class JadwalPertandinganController extends Controller
         return redirect()->route('jadwal-pertandingan.index', ['turnamen_id' => $turnamen->id])
             ->with('success', 'Jadwal pertandingan berhasil diperbarui.');
     }
+
+    public function pesertaIndex(Request $request)
+    {
+        $tournaments = Turnamen::with('kategoriKompetisi.game')
+            ->orderByDesc('id')
+            ->get();
+
+        $query = JadwalPertandingan::with([
+            'turnamen.kategoriKompetisi.game',
+            // Jika ada relasi tim/peserta (misal: 'timA', 'timB' atau 'peserta1', 'peserta2'),
+            // bisa ditambahkan di sini setelah mengecek nama relasinya di model JadwalPertandingan.
+        ]);
+
+        if ($request->filled('turnamen_id')) {
+            $query->where('turnamen_id', $request->turnamen_id);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('turnamen', function ($tq) use ($search) {
+                    $tq->where('nama_turnamen', 'like', "%{$search}%");
+                });
+            });
+        }
+
+        $schedules = $query->latest()->paginate(9)->withQueryString();
+
+        return view('peserta.jadwal.index', compact('schedules', 'tournaments'));
+    }
 }

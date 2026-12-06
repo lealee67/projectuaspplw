@@ -80,7 +80,7 @@
                 @endif
             </div>
         @else
-            @include('jadwal-pertandingan._matches', ['rounds' => $rounds, 'mode' => 'jadwal'])
+            @include('jadwal-pertandingan.matches', ['rounds' => $rounds, 'mode' => 'jadwal'])
         @endif
     @endif
 </div>

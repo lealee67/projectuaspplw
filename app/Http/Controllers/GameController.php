@@ -69,4 +69,11 @@ class GameController extends Controller
         return redirect()->route('games.index')
             ->with('success', 'Game berhasil dihapus!');
     }
+
+    public function pesertaIndex()
+    {
+        $games = Game::where('status', 'aktif')->get();
+
+        return view('peserta.games.index', compact('games'));
+    }
 }

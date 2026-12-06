@@ -126,4 +126,22 @@ class KategoriKompetisiController extends Controller
 
         return $validated;
     }
+    public function pesertaIndex(Request $request)
+{
+    $games = \App\Models\Game::where('status', 'aktif')->get();
+
+    $query = KategoriKompetisi::with('game');
+
+    if ($request->filled('game_id')) {
+        $query->where('game_id', $request->game_id);
+    }
+
+    if ($request->filled('search')) {
+        $query->where('nama_kategori', 'like', '%' . $request->search . '%');
+    }
+
+    $categories = $query->latest()->get();
+
+    return view('peserta.kategori.index', compact('categories', 'games'));
+}
 }

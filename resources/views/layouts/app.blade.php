@@ -310,9 +310,9 @@
         <a href="/" class="brand">ARCHAMP<span>.</span></a>
 
         <div class="guest-menu">
-            <a href="/">Beranda</a>
-            <a href="/#tentang">Tentang</a>
-            <a href="/#fitur">Fitur</a>
+            <a href='{{ route('home') }}'>Beranda</a>
+            <a href='{{ route('home') }}#tentang'>Tentang</a>
+            <a href='{{ route('home') }}#fitur'>Fitur</a>
             <a href="{{ route('login') }}" class="login-btn">Login</a>
             <a href="{{ route('register') }}" class="register-btn">Registrasi</a>
         </div>
@@ -389,14 +389,24 @@
                     <span>Pendaftaran Saya</span>
                 </a>
 
-               <a href="{{ route('jadwal-pertandingan.index') }}" class="{{ request()->routeIs('jadwal-pertandingan.*') ? 'active' : '' }}">
+               <a href="{{ route('peserta.jadwal.index') }}" class="{{ request()->routeIs('peserta.jadwal.*') ? 'active' : '' }}">
                     <i data-lucide="calendar" class="nav-icon"></i>
                     <span>Jadwal Pertandingan</span>
                 </a>
 
-                <a href="{{ route('hasil-pertandingan.index') }}" class="{{ request()->routeIs('hasil-pertandingan.index') ? 'active' : '' }}">
+                <a href="{{ route('peserta.hasil.index') }}" class="{{ request()->routeIs('peserta.hasil.*') ? 'active' : '' }}">
                     <i data-lucide="flag" class="nav-icon"></i>
                     <span>Hasil Pertandingan</span>
+                </a>
+
+                <a href="{{ route('peserta.games.index') }}" class="{{ request()->routeIs('peserta.games.*') ? 'active' : '' }}">
+                    <i data-lucide="gamepad-2" class="nav-icon"></i>
+                    <span>Daftar Game</span>
+                </a>
+
+                <a href="{{ route('peserta.kategori.index') }}" class="{{ request()->routeIs('peserta.kategori.*') ? 'active' : '' }}">
+                    <i data-lucide="swords" class="nav-icon"></i>
+                    <span>Kategori Kompetisi</span>
                 </a>
             @endif
         </nav>

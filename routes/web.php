@@ -14,9 +14,7 @@ use App\Http\Controllers\PenetapanJuaraController;
 use App\Http\Controllers\TurnamenController;
 use App\Http\Controllers\VerifikasiPendaftaranController;
 
-Route::get('/', function () {
-    return view('guest.home');
-});
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Auth::routes();
 
@@ -25,6 +23,13 @@ Route::middleware(['auth', 'role:peserta'])->group(function () {
     Route::get('/dashboard/peserta', function () {
         return view('peserta.dashboard');
     })->name('peserta.dashboard');
+
+    Route::get('/peserta/games', [GameController::class, 'pesertaIndex'])->name('peserta.games.index');
+    Route::get('/peserta/kategori-kompetisi', [KategoriKompetisiController::class, 'pesertaIndex'])->name('peserta.kategori.index');
+    Route::get('/peserta/jadwal-pertandingan', [JadwalPertandinganController::class, 'pesertaIndex'])
+        ->name('peserta.jadwal.index');
+    Route::get('/peserta/hasil-pertandingan', [HasilPertandinganController::class, 'pesertaIndex'])
+        ->name('peserta.hasil.index');
 });
 
 // dashboard dan pengelolaan panitia

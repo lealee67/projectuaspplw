@@ -171,4 +171,45 @@ class HasilPertandinganController extends Controller
         return redirect()->route('hasil-pertandingan.index', $kembali)
             ->with('success', 'Hasil pertandingan dibatalkan. Anda dapat menginput ulang skornya.');
     }
+
+    public function pesertaIndex(Request $request)
+{
+    $tournaments = Turnamen::with('kategoriKompetisi.game')
+        ->orderByDesc('id')
+        ->get();
+
+    $query = HasilPertandingan::with([
+        'turnamen.kategoriKompetisi.game',
+        'jadwalPertandingan',
+        'pemenang.detailPendaftaran',
+    ]);
+
+    if ($request->filled('turnamen_id')) {
+        $turnamenId = $request->turnamen_id;
+        $query->where(function ($q) use ($turnamenId) {
+            $q->where('turnamen_id', $turnamenId)
+              ->orWhereHas('jadwalPertandingan', function ($jq) use ($turnamenId) {
+                  $jq->where('turnamen_id', $turnamenId);
+              });
+        });
+    }
+
+    if ($request->filled('search')) {
+        $search = $request->search;
+        $query->where(function ($q) use ($search) {
+            $q->whereHas('pemenang', function ($pq) use ($search) {
+                $pq->where('nama_tim', 'like', "%{$search}%")
+                  ->orWhereHas('detailPendaftaran', function ($dq) use ($search) {
+                      $dq->where('nama_anggota', 'like', "%{$search}%");
+                  });
+            })->orWhereHas('turnamen', function ($tq) use ($search) {
+                $tq->where('nama_turnamen', 'like', "%{$search}%");
+            });
+        });
+    }
+
+    $results = $query->latest()->paginate(9)->withQueryString();
+
+    return view('peserta.hasil.index', compact('results', 'tournaments'));
+    }
 }
