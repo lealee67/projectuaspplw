@@ -1,12 +1,15 @@
-
-<!DOCTYPE html>
-<html lang="id">
+<!doctype html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'ARCHAMP')</title>
+    <title>{{ config('app.name', 'Archamp') }}</title>
+
+
+    @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -304,7 +307,6 @@
 </head>
 
 <body>
-
 @php
     $role = strtolower((string) session('user_role'));
     $isPanitia = $role === 'panitia';
@@ -321,10 +323,14 @@
             <a href="{{ route('guest.turnamen') }}">Turnamen</a>
             <a href="/#tentang">Tentang</a>
             <a href="/#fitur">Fitur</a>
-            {{--
-            <a href="{{ route('login') }}" class="login-btn">Login</a>
-            <a href="{{ route('register') }}" class="register-btn">Registrasi</a>
-            --}}
+            @if (Route::has('login'))
+            <a href="{{ route('login') }}" class="login-btn">Masuk</a>
+            @endif
+
+            @if (Route::has('register'))
+            <a href="{{ route('register') }}" class="register-btn">Daftar</a>
+            @endif
+
         </div>
     </nav>
 
@@ -350,7 +356,7 @@
                         <span>▦</span> Dashboard
                     </a>
 
-                    <a href="#">
+                    <a href="{{ route('game.index') }}">
                         <span>🎮</span> Kelola Game
                     </a>
 
@@ -358,19 +364,19 @@
                         <span>🏆</span> Kategori Kompetisi
                     </a>
 
-                    <a href="#">
+                    <a href="{{ route('turnamen.index') }}">
                         <span>📋</span> Kelola Turnamen
                     </a>
 
-                    <a href="#">
+                    <a href="{{ route('verifikasi.index') }}">
                         <span>✓</span> Verifikasi Pendaftaran
                     </a>
 
-                    <a href="#">
+                    <a href="{{ route('jadwal.index') }}">
                         <span>📅</span> Jadwal Pertandingan
                     </a>
 
-                    <a href="#">
+                    <a href="{{ route('hasil.index') }}">
                         <span>⚑</span> Hasil Pertandingan
                     </a>
 
