@@ -353,53 +353,53 @@
                 @if($isPanitia)
 
                     <a href="{{ route('panitia.dashboard') }}">
-                        <span>▦</span> Dashboard
+                    Dashboard
                     </a>
 
-                    <a href="{{ route('game.index') }}">
-                        <span>🎮</span> Kelola Game
+                    <a href="{{ route('games.index') }}">
+                     Kelola Game
                     </a>
 
                     <a href="{{ route('kategori-kompetisi.index') }}">
-                        <span>🏆</span> Kategori Kompetisi
+                     Kategori Kompetisi
                     </a>
 
                     <a href="{{ route('turnamen.index') }}">
-                        <span>📋</span> Kelola Turnamen
+                        Kelola Turnamen
                     </a>
-
+{{--
                     <a href="{{ route('verifikasi.index') }}">
-                        <span>✓</span> Verifikasi Pendaftaran
+                        Verifikasi Pendaftaran
+                    </a>
+--}}
+                    <a href="{{ route('jadwal-pertandingan.index') }}">
+                        Jadwal Pertandingan
                     </a>
 
-                    <a href="{{ route('jadwal.index') }}">
-                        <span>📅</span> Jadwal Pertandingan
-                    </a>
-
-                    <a href="{{ route('hasil.index') }}">
-                        <span>⚑</span> Hasil Pertandingan
+                    <a href="#">
+                        Hasil Pertandingan
                     </a>
 
                 @else
 
                     <a href="{{ route('peserta.dashboard') }}">
-                        <span>▦</span> Dashboard
+                         Dashboard
                     </a>
 
                     <a href="#">
-                        <span>🏆</span> Daftar Turnamen
+                        Daftar Turnamen
                     </a>
 
                     <a href="#">
-                        <span>📋</span> Pendaftaran Saya
+                        Pendaftaran Saya
                     </a>
 
                     <a href="#">
-                        <span>📅</span> Jadwal Pertandingan
+                        Jadwal Pertandingan
                     </a>
 
                     <a href="#">
-                        <span>⚑</span> Hasil Pertandingan
+                        Hasil Pertandingan
                     </a>
 
                 @endif
