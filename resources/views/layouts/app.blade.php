@@ -317,6 +317,8 @@
 
         <div class="guest-menu">
             <a href="/">Beranda</a>
+            <a href="{{ route('guest.games') }}">Games</a>
+            <a href="{{ route('guest.turnamen') }}">Turnamen</a>
             <a href="/#tentang">Tentang</a>
             <a href="/#fitur">Fitur</a>
             {{--

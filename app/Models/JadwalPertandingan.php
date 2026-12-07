@@ -8,8 +8,6 @@ class JadwalPertandingan extends Model
 {
     protected $table = 'jadwal_pertandingan';
 
-    public $timestamps = false;
-
     protected $fillable = [
         'turnamen_id',
         'peserta_1_id',
