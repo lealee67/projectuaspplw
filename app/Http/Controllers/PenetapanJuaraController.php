@@ -145,4 +145,49 @@ class PenetapanJuaraController extends Controller
                 return $row;
             });
     }
+
+    /** Daftar turnamen & status juara untuk peserta */
+    public function pesertaIndex(): View
+    {
+        $turnamen = Turnamen::with('kategoriKompetisi.game')
+            ->withCount([
+                'jadwalPertandingan',
+                'jadwalPertandingan as jadwal_selesai_count' => fn ($q) => $q->where('status', self::STATUS_JADWAL_SELESAI),
+                'penetapanJuara',
+            ])
+            ->orderByDesc('id')
+            ->paginate(10);
+
+        return view('peserta.penetapan-juara.index', compact('turnamen'));
+    }
+
+    /** Detail hasil juara (read-only) untuk peserta */
+    public function pesertaShow(Turnamen $turnamen): View
+    {
+        $turnamen->load('kategoriKompetisi.game');
+
+        $rekap = $this->rekap($turnamen);
+        $juara = PenetapanJuara::with(['pendaftaran.detailPendaftaran', 'pendaftaran.user'])
+            ->where('turnamen_id', $turnamen->id)
+            ->orderBy('peringkat')
+            ->get()
+            ->keyBy('peringkat');
+
+        $pendaftaranSayaIds = \App\Models\Pendaftaran::where('turnamen_id', $turnamen->id)
+            ->where('user_id', Auth::id())
+            ->pluck('id')
+            ->toArray();
+
+        $juaraSaya = $juara->first(function ($item) use ($pendaftaranSayaIds) {
+            return in_array($item->pendaftaran_id, $pendaftaranSayaIds);
+        });
+
+        return view('peserta.penetapan-juara.show', [
+            'turnamen'           => $turnamen,
+            'rekap'              => $rekap,
+            'juara'              => $juara,
+            'pendaftaranSayaIds' => $pendaftaranSayaIds,
+            'juaraSaya'          => $juaraSaya,
+        ]);
+    }
 }

@@ -30,6 +30,12 @@ Route::middleware(['auth', 'role:peserta'])->group(function () {
         ->name('peserta.jadwal.index');
     Route::get('/peserta/hasil-pertandingan', [HasilPertandinganController::class, 'pesertaIndex'])
         ->name('peserta.hasil.index');
+    Route::get('/peserta/penetapan-juara', [PenetapanJuaraController::class, 'pesertaIndex'])
+        ->name('peserta.penetapan-juara.index');
+    Route::get('/peserta/penetapan-juara/{turnamen}', [PenetapanJuaraController::class, 'pesertaShow'])
+        ->name('peserta.penetapan-juara.show');
+    Route::get('/peserta/laporan', [LaporanController::class, 'pesertaIndex'])
+    ->name('peserta.laporan.index');
 });
 
 // dashboard dan pengelolaan panitia

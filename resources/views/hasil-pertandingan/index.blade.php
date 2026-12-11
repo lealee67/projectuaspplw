@@ -40,7 +40,7 @@
         </div>
     @else
         <h5 style="color: var(--navy); font-weight: 800;">{{ $turnamen->nama_turnamen }}</h5>
-        @include('jadwal-pertandingan._matches', ['rounds' => $rounds, 'mode' => 'hasil'])
+        @include('jadwal-pertandingan.matches', ['rounds' => $rounds, 'mode' => 'hasil'])
 
         <div class="mt-4">
             <a href="{{ route('penetapan-juara.show', $turnamen) }}" class="btn btn-outline-secondary">Lanjut ke penetapan juara</a>
