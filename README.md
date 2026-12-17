@@ -186,30 +186,30 @@ erDiagram
 
 ## Cara Instalisasi
 
-# 1. Clone repository
-git clone [URL_REPO]
-cd [NAMA_FOLDER]
+1. Clone repository
+git clone [https://github.com/lealee67/projectuaspplw]
+cd [projectuaspplw]
 
-# 2. Install dependency
+2. Install dependency
 composer install
 npm install && npm run build   # jika memakai Vite
 
-# 3. Konfigurasi environment
+3. Konfigurasi environment
 cp .env.example .env
 php artisan key:generate
 
-# 4. Atur koneksi database di .env
-#    DB_DATABASE=e_tourney
-#    DB_USERNAME=root
-#    DB_PASSWORD=
+4. Atur koneksi database di .env
+DB_DATABASE=postgres
+DB_USERNAME=postgres.ticuptzpwhidllwyzswz
+DB_PASSWORD=pplwanjaymabar
 
-# 5. Migrasi dan seeder
+5. Migrasi dan seeder
 php artisan migrate --seed
 
-# 6. Jalankan aplikasi
+6. Jalankan aplikasi
 php artisan serve
 
-Buka http://127.0.0.1:8000.
+7. Buka http://127.0.0.1:8000.
 
 ## Daftar Akun Seeder
 
