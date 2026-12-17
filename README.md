@@ -1,56 +1,22 @@
 # Archamp
 
-Sistem Manajemen Kompetisi & Turnamen Esport — Tugas Project UAS PWBF.
+Sistem Manajemen Kompetisi & Turnamen Esport — Tugas Project UAS PPLW.
 
 > Mata kuliah: PPLW
-> Kelompok: 2 | Dosen:
+> Kelompok: 5 | Dosen: Christiant Dimas Renggana, S.Kom
 
----
-
-## Daftar Isi
-
-1. [Deskripsi Proyek](#1-deskripsi-proyek)
-2. [Fitur Utama](#2-fitur-utama)
-3. [Teknologi yang Digunakan](#3-teknologi-yang-digunakan)
-4. [Alur Kerja Sistem](#4-alur-kerja-sistem)
-5. [Role & Hak Akses](#5-role--hak-akses)
-6. [Struktur Database & ERD](#6-struktur-database--erd)
-7. [Cara Instalasi](#8-cara-instalasi)
-8. [Akun Demo](#9-akun-demo)
-9. [Laporan (Query Builder)](#10-laporan-query-builder)
-1. [Pemetaan ke Persyaratan UAS](#11-pemetaan-ke-persyaratan-uas)
-11. [Pengujian](#12-pengujian)
-12. [Screenshot](#13-screenshot)
-13. [Pembagian Kerja Tim](#14-pembagian-kerja-tim)
-
----
-
-## 1. Deskripsi Proyek
+## Deskripsi Proyek
 
 Archamp adalah aplikasi web berbasis Laravel untuk pengelolaan dan pendaftaran turnamen e-sports secara terstruktur, mulai dari manajemen data game, kategori kompetisi, dan turnamen, hingga alur pendaftaran peserta/tim (pola header-detail), verifikasi panitia, penyusunan jadwal & bracket single elimination, pencatatan skor pertandingan, serta penetapan juara.
 
-## 2. Fitur Utama
+## Daftar Anggota dan Pembagian Jobdesk
+| Anggota | NIM | Data Master | Transaksi | Tanggung Jawab Tambahan |
+|---|---|---|---|---|
+| Alexandra Chetisza Avertha W | 434251098 | `games` | T1 Pendaftaran, T2 Verifikasi | Setup repo, autentikasi, RBAC, seeder akun |
+|  Keyza Aluna Tsabitha | 434251099 | `kategori_kompetisi` | T3 Jadwal, T4 Hasil | Layout Blade, halaman guest, dashboard |
+| Allysha Zavira Dahwanty | 434251100 | `turnamen` | T5 Penetapan Juara | Testing, laporan Query Builder, README, dokumentasi ERD |
 
-- Autentikasi dan otorisasi berbasis role (RBAC)
-- CRUD data master: Games, Kategori Kompetisi, Turnamen
-- Pendaftaran peserta individu/tim dengan pola header-detail
-- Verifikasi pendaftaran (setuju/tolak) oleh panitia
-- Penjadwalan pertandingan dan bracket single elimination
-- Pencatatan hasil pertandingan dengan auto-advance pemenang
-- Penetapan peringkat juara
-- Laporan rekapitulasi dengan Query Builder
-- Proteksi penghapusan data master yang sudah dipakai transaksi
-
-## 3. Teknologi yang Digunakan
-
-| Komponen | Teknologi |
-|---|---|
-| Framework | Laravel  |
-| Bahasa | PHP |
-| Database | PgSQL |
-| Frontend | Blade |
-
-## 4. Alur Kerja Sistem
+## Alur Kerja Sistem
 
 1. Pengelolaan Master — Panitia mengelola game, kategori kompetisi, dan turnamen.
 2. T1 Pendaftaran — Ketua login, memilih turnamen, mengisi data tim/anggota (disimpan atomik dengan `DB::transaction()`).
@@ -71,35 +37,7 @@ Peserta (Ketua)            Panitia
                        Juara (T5)
 ```
 
-## 5. Role & Hak Akses
-
-| Role | Hak Akses |
-|---|---|
-| Panitia | kelola master, verifikasi, jadwal, hasil, juara, laporan] |
-| Peserta | lihat turnamen, daftar, lihat status pendaftaran sendiri] |
-
-## 6. Struktur Database & ERD
-
-Basis data terdiri dari **11 tabel**: 2 pendukung, 3 master, dan 6 tabel transaksi (T1 memakai pola header-detail).
-
-
-| Kelompok | Tabel |
-|---|---|
-| Pendukung | `roles`, `users` |
-| Master | `games`, `kategori_kompetisi`, `turnamen` |
-| T1 | `pendaftaran`, `detail_pendaftaran` |
-| T2 | `verifikasi_pendaftaran` |
-| T3 | `jadwal_pertandingan` |
-| T4 | `hasil_pertandingan` |
-| T5 | `penetapan_juara` |
-
-**Relasi hierarki master:** `games` → `kategori_kompetisi` → `turnamen`
-
-**Urutan migration:**
-`roles` → `users` → `games` → `kategori_kompetisi` → `turnamen` → `pendaftaran` → `detail_pendaftaran` → `verifikasi_pendaftaran` → `jadwal_pertandingan` → `hasil_pertandingan` → `penetapan_juara`
-
-
-
+## ERD
 ```mermaid
 erDiagram
     roles ||--o{ users : memiliki
@@ -220,69 +158,63 @@ erDiagram
     }
 ```
 
-## 7. Aturan Bisnis & Validasi
+## Role & Hak Akses
 
-1. **Individu:** `nama_tim` boleh kosong dan `detail_pendaftaran` hanya 1 baris.
-2. **Tim:** `nama_tim` wajib; jumlah anggota harus di antara `minimal_anggota` dan `maksimal_anggota` kategori terkait.
-3. Satu akun ketua boleh punya banyak pendaftaran (turnamen berbeda); satu pendaftaran hanya milik satu ketua.
-4. Anggota tim tidak punya akun; `detail_pendaftaran` tidak punya FK ke `users`.
-5. Satu jadwal hanya boleh punya satu hasil (`UNIQUE` pada `jadwal_pertandingan_id`).
-6. Pemenang harus salah satu dari `peserta_1_id` atau `peserta_2_id` pada jadwal tersebut.
-7. `next_match_id` dan `next_match_slot` dipakai untuk meneruskan pemenang ke babak berikutnya.
-8. Data master yang sudah dipakai transaksi tidak boleh dihapus (`restrictOnDelete` + pesan peringatan).
+| Fitur | Guest | Role 1 (Panitia) | Role 2 (Peserta) |
+|---|---|---|---|
+| M1 - Data Game | R | CRUD | R |
+| M2 - Kategori Kompetisi | - | CRUD | R |
+| M3 - Data Turnamen | R | CRUD | R |
+| T1 - Pendaftaran Turnamen | - | R | CR |
+| T2 - Verifikasi Pendaftaran | - | U | - |
+| T3 - Jadwal Pertandingan | R | CRUD | R |
+| T4 - Hasil Pertandingan | R | CRU | R |
+| T5 - Penatapan Juara | - | CRU | R |
+| Laporan/Rekapitulasi | - | R | - |
 
+## Daftar Data Master dan Transaksi
 
-## 8. Akun Demo
+| Kelompok | Tabel |
+|---|---|
+| Pendukung | `roles`, `users` |
+| Master | `games`, `kategori_kompetisi`, `turnamen` |
+| T1 | `pendaftaran`, `detail_pendaftaran` |
+| T2 | `verifikasi_pendaftaran` |
+| T3 | `jadwal_pertandingan` |
+| T4 | `hasil_pertandingan` |
+| T5 | `penetapan_juara` |
+
+## Cara Instalisasi
+
+# 1. Clone repository
+git clone [URL_REPO]
+cd [NAMA_FOLDER]
+
+# 2. Install dependency
+composer install
+npm install && npm run build   # jika memakai Vite
+
+# 3. Konfigurasi environment
+cp .env.example .env
+php artisan key:generate
+
+# 4. Atur koneksi database di .env
+#    DB_DATABASE=e_tourney
+#    DB_USERNAME=root
+#    DB_PASSWORD=
+
+# 5. Migrasi dan seeder
+php artisan migrate --seed
+
+# 6. Jalankan aplikasi
+php artisan serve
+
+Buka http://127.0.0.1:8000.
+
+## Daftar Akun Seeder
 
 | Role | Email | Password |
 |---|---|---|
 | Panitia | panitia@archamp.test | Panitia123! |
 | Peserta | peserta@test.com | Peserta123! |
 
-## 9. Laporan (Query Builder)
-
-
-
-## 10. Pemetaan ke Persyaratan UAS
-
-| Persyaratan | Implementasi |
-|---|---|
-| 3 Data Master | `games`, `kategori_kompetisi`, `turnamen` |
-| 5 Transaksi berbeda | Pendaftaran, Verifikasi, Jadwal, Hasil, Penetapan Juara |
-| Minimal 2 master berelasi | `games` → `kategori_kompetisi` → `turnamen` |
-| Pola header-detail | `pendaftaran` + `detail_pendaftaran` |
-| Dua role dalam alur | Peserta mendaftar (T1) → Panitia verifikasi (T2) |
-| Transaksi mengubah data lain | Verifikasi → status `pendaftaran`; Hasil → status `jadwal_pertandingan` |
-
-## 11. Pengujian
-
-Skenario yang diuji:
-
-| No | Skenario | Hasil yang Diharapkan | Status |
-|---|---|---|---|
-| 1 | Alur end-to-end: daftar → verifikasi → jadwal → hasil → juara | Semua tahap berjalan | [ ] |
-| 2 | Pendaftaran individu dengan >1 anggota | Ditolak | [ ] |
-| 3 | Pendaftaran tim di luar rentang min/max anggota | Ditolak | [ ] |
-| 4 | Input hasil kedua untuk jadwal yang sama | Ditolak (UNIQUE) | [ ] |
-| 5 | Pemenang bukan peserta pada jadwal | Ditolak | [ ] |
-| 6 | Hapus master yang sudah dipakai transaksi | Ditolak + pesan jelas | [ ] |
-| 7 | Akses halaman panitia oleh peserta | Ditolak (403/redirect) | [ ] |
-| 8 | Peringkat juara dobel pada satu turnamen | Ditolak | [ ] |
-
-## 12. Screenshot
-
-| Halaman | Gambar |
-|---|---|
-| Login | ![Login](docs/screenshots/login.png) |
-| Dashboard | ![Dashboard](docs/screenshots/dashboard.png) |
-| Form Pendaftaran | ![Pendaftaran](docs/screenshots/pendaftaran.png) |
-| Bracket / Jadwal | ![Jadwal](docs/screenshots/jadwal.png) |
-| Laporan | ![Laporan](docs/screenshots/laporan.png) |
-
-## 13. Pembagian Kerja Tim
-
-| Anggota | NIM | Data Master | Transaksi | Tanggung Jawab Tambahan |
-|---|---|---|---|---|
-| Alexandra Chetisza Avertha W | 434251098 | `games` | T1 Pendaftaran, T2 Verifikasi | Setup repo, autentikasi, RBAC, seeder akun |
-|  Keyza Aluna Tsabitha | 434251099 | `kategori_kompetisi` | T3 Jadwal, T4 Hasil | Layout Blade, halaman guest, dashboard |
-| Allysha Zavira Dahwanty | 434251100 | `turnamen` | T5 Penetapan Juara | Testing, laporan Query Builder, README, dokumentasi ERD |
