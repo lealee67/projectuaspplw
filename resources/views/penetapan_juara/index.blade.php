@@ -1,241 +1,149 @@
 @extends('layouts.app')
 
-@section('content')
+@section('title', 'Penetapan Juara - ARCHAMP')
+
+@push('styles')
 <style>
-    .juara-page {
-        background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.08), transparent 45%),
-                    radial-gradient(circle at top left, rgba(16, 185, 129, 0.07), transparent 40%);
-        min-height: 75vh;
-    }
-    .juara-card {
-        border: 1px solid rgba(15, 23, 42, 0.07);
-        border-radius: 18px;
-        background: #ffffff;
-        box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
-        overflow: hidden;
-    }
-    .juara-table thead th {
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #64748b;
-        background-color: #f8fafc;
-        border-bottom: 1px solid #e2e8f0;
-        padding: 14px 18px;
-        font-weight: 700;
-    }
-    .juara-table tbody td {
-        padding: 16px 18px;
-        border-bottom: 1px solid #f1f5f9;
-        vertical-align: middle;
-    }
-    .juara-table tbody tr {
-        transition: background-color 0.15s ease, transform 0.15s ease;
-    }
-    .juara-table tbody tr:hover {
-        background-color: #f8faff;
-    }
-    .juara-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-    .tournament-icon {
-        width: 40px;
-        height: 40px;
+    .juara-wrapper { max-width: 1200px; }
+
+    .juara-header { margin-bottom: 22px; }
+    .juara-title { font-size: 24px; font-weight: 800; color: var(--navy); margin: 0; }
+    .juara-subtitle { font-size: 13px; color: var(--muted); margin: 4px 0 0; max-width: 620px; line-height: 1.7; }
+
+    .juara-alert { padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; }
+    .juara-alert.ok { background: #DCFCE7; color: #15803D; }
+    .juara-alert.err { background: #FEE4E2; color: #B42318; }
+
+    /* Daftar turnamen */
+    .juara-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .juara-row-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-left: 4px solid #CBD5E1;
         border-radius: 12px;
-        display: inline-flex;
+        padding: 16px 20px;
+        display: flex;
+        justify-content: space-between;
         align-items: center;
-        justify-content: center;
-        font-weight: 800;
-        font-size: 0.9rem;
-        background: linear-gradient(135deg, #4f46e5, #06b6d4);
-        color: #fff;
-        flex-shrink: 0;
+        flex-wrap: wrap;
+        gap: 14px;
     }
-    .badge-done {
-        background-color: #dcfce7;
-        color: #15803d;
-        border: 1px solid #bbf7d0;
-        font-weight: 600;
-        padding: 6px 12px;
-        border-radius: 999px;
-        font-size: 0.78rem;
+    .juara-row-card.ready { border-left-color: var(--gold); }
+    .juara-row-card.done  { border-left-color: #15803D; }
+
+    .juara-row-main { display: flex; flex-direction: column; gap: 5px; min-width: 240px; }
+    .juara-row-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .juara-row-title { font-size: 16px; font-weight: 800; color: var(--navy); margin: 0; }
+    .juara-row-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .juara-game-badge { background: #EEF3F9; color: var(--navy); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 20px; }
+
+    .juara-chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+    .juara-chip.none  { background: #EDF0F5; color: #66758A; }
+    .juara-chip.wait  { background: #FFF5DE; color: #8A5E0A; }
+    .juara-chip.ready { background: #E3ECF8; color: var(--navy); }
+    .juara-chip.done  { background: #DCFCE7; color: #15803D; }
+
+    .juara-row-right { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+
+    .juara-match-stat { min-width: 170px; font-size: 12px; font-weight: 700; color: #4A5A70; }
+    .juara-bar { height: 5px; background: #EDF2F8; border-radius: 6px; margin-top: 6px; overflow: hidden; }
+    .juara-bar span { display: block; height: 100%; background: var(--gold); }
+    .juara-bar.full span { background: #15803D; }
+
+    .juara-action-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 700;
+        text-decoration: none; white-space: nowrap;
+        background: var(--navy); color: #fff; border: 1px solid var(--navy);
     }
-    .badge-pending {
-        background-color: #f1f5f9;
-        color: #475569;
-        border: 1px solid #e2e8f0;
-        font-weight: 600;
-        padding: 6px 12px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-    }
-    .btn-lihat-hasil {
-        border-radius: 10px;
-        padding: 7px 14px;
-        font-weight: 600;
-        font-size: 0.84rem;
-        background: #0f172a;
-        border-color: #0f172a;
-        color: #fff;
-        transition: all 0.15s ease;
-    }
-    .btn-lihat-hasil:hover {
-        background: #4f46e5;
-        border-color: #4f46e5;
-        color: #fff;
-    }
-    .btn-lihat-hasil.is-ready {
-        background: #4f46e5;
-        border-color: #4f46e5;
-    }
-    .btn-lihat-hasil.is-ready:hover {
-        background: #4338ca;
-        border-color: #4338ca;
-    }
-    .match-progress {
-        height: 6px;
-        border-radius: 999px;
-        background-color: #e2e8f0;
-        overflow: hidden;
-        width: 110px;
-        margin: 6px auto 0;
-    }
-    .match-progress-bar {
-        height: 100%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #4f46e5, #10b981);
+    .juara-action-btn:hover { background: var(--navy-dark); color: var(--gold); }
+    .juara-action-btn.ghost { background: var(--white); color: var(--navy); border-color: var(--border); }
+    .juara-action-btn.ghost:hover { border-color: var(--navy); background: #F8FAFC; color: var(--navy); }
+
+    .empty-juara { background: var(--white); border: 1px dashed #CBD5E1; border-radius: 12px; padding: 38px 20px; text-align: center; color: var(--muted); font-size: 14px; }
+
+    @media (max-width: 768px) {
+        .juara-row-card { align-items: stretch; }
+        .juara-row-right { justify-content: space-between; }
     }
 </style>
+@endpush
 
-<div class="juara-page py-4 py-md-5">
-    <div class="container">
+@section('content')
+<div class="juara-wrapper">
 
-        {{-- Header --}}
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-            <div>
-                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-primary bg-opacity-10 text-primary fw-semibold small mb-2">
-                    <span>🏆</span>
-                    <span>E-Tourney &bull; Hall of Champions</span>
-                </div>
-                <h2 class="fw-bold text-dark mb-1">Hasil & Daftar Juara Turnamen</h2>
-                <p class="text-muted mb-0">
-                    Pantau progres pertandingan dan cek pengumuman juara resmi setiap turnamen.
-                </p>
-            </div>
-
-            <a href="{{ route('peserta.dashboard') }}" class="btn btn-white border bg-white text-dark fw-semibold px-3 py-2 rounded-3 shadow-sm align-self-start align-self-md-auto">
-                &larr; Kembali ke Dashboard
-            </a>
-        </div>
-
-        {{-- Ringkasan Cepat --}}
-        @php
-            $collection = method_exists($turnamen, 'getCollection') ? $turnamen->getCollection() : collect($turnamen);
-            $totalTurnamen = method_exists($turnamen, 'total') ? $turnamen->total() : $collection->count();
-            $sudahDitetapkan = $collection->where('penetapan_juara_count', '>', 0)->count();
-        @endphp
-        <div class="row g-3 mb-4">
-            <div class="col-sm-6 col-md-4">
-                <div class="p-3 rounded-4 bg-white border shadow-sm d-flex align-items-center justify-content-between">
-                    <div>
-                        <div class="text-muted small fw-medium">Total Turnamen</div>
-                        <div class="fs-4 fw-bold text-dark">{{ $totalTurnamen }}</div>
-                    </div>
-                    <span class="fs-4">🎮</span>
-                </div>
-            </div>
-            <div class="col-sm-6 col-md-4">
-                <div class="p-3 rounded-4 bg-white border shadow-sm d-flex align-items-center justify-content-between">
-                    <div>
-                        <div class="text-muted small fw-medium">Juara Sudah Ditetapkan</div>
-                        <div class="fs-4 fw-bold text-success">{{ $sudahDitetapkan }}</div>
-                    </div>
-                    <span class="fs-4">🥇</span>
-                </div>
-            </div>
-        </div>
-
-        {{-- Tabel Turnamen --}}
-        <div class="juara-card">
-            <div class="table-responsive">
-                <table class="table juara-table mb-0">
-                    <thead>
-                        <tr>
-                            <th>Turnamen</th>
-                            <th>Kategori & Game</th>
-                            <th class="text-center">Pertandingan</th>
-                            <th class="text-center">Status Juara</th>
-                            <th class="text-end">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($turnamen as $item)
-                            @php
-                                $namaTurnamen = $item->nama_turnamen ?? $item->nama ?? 'Turnamen #' . $item->id;
-                                $inisial = strtoupper(mb_substr(trim($namaTurnamen), 0, 2));
-                                $selesai = (int) ($item->jadwal_selesai_count ?? 0);
-                                $totalMatch = (int) ($item->jadwal_pertandingan_count ?? 0);
-                                $persen = $totalMatch > 0 ? min(100, round(($selesai / $totalMatch) * 100)) : 0;
-                                $isDone = ($item->penetapan_juara_count ?? 0) > 0;
-                            @endphp
-                            <tr>
-                                <td>
-                                    <div class="d-flex align-items-center gap-3">
-                                        <div class="tournament-icon">{{ $inisial }}</div>
-                                        <div>
-                                            <div class="fw-bold text-dark">{{ $namaTurnamen }}</div>
-                                            <div class="text-muted small">ID Turnamen #{{ $item->id }}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="fw-semibold text-dark">
-                                        {{ $item->kategoriKompetisi->nama_kategori ?? '-' }}
-                                    </div>
-                                    <div class="text-muted small">
-                                        {{ $item->kategoriKompetisi->game->nama_game ?? 'Game tidak tercatat' }}
-                                    </div>
-                                </td>
-                                <td class="text-center">
-                                    <span class="fw-semibold text-dark">{{ $selesai }} / {{ $totalMatch }}</span>
-                                    <span class="text-muted small">selesai</span>
-                                    <div class="match-progress">
-                                        <div class="match-progress-bar" style="width: {{ $persen }}%;"></div>
-                                    </div>
-                                </td>
-                                <td class="text-center">
-                                    @if ($isDone)
-                                        <span class="badge-done">● Sudah Ditetapkan</span>
-                                    @else
-                                        <span class="badge-pending">○ Belum Ditetapkan</span>
-                                    @endif
-                                </td>
-                                <td class="text-end">
-                                    <a href="{{ route('peserta.penetapan-juara.show', $item) }}"
-                                       class="btn btn-lihat-hasil {{ $isDone ? 'is-ready' : '' }}">
-                                        Lihat Hasil &rarr;
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="text-center py-5">
-                                    <div class="fw-semibold text-dark mb-1">Belum ada data turnamen</div>
-                                    <div class="text-muted small">Turnamen yang tersedia akan muncul di halaman ini.</div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        @if (method_exists($turnamen, 'links'))
-            <div class="mt-4">
-                {{ $turnamen->links() }}
-            </div>
-        @endif
-
+    <div class="juara-header">
+        <h1 class="juara-title">Penetapan Juara</h1>
+        <p class="juara-subtitle">
+            Juara dapat ditetapkan setelah semua pertandingan pada turnamen selesai.
+            Utamakan turnamen yang berstatus <strong>Siap ditetapkan</strong>.
+        </p>
     </div>
+
+    @if (session('success'))
+        <div class="juara-alert ok">{{ session('success') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="juara-alert err">{{ session('error') }}</div>
+    @endif
+
+    <div class="juara-list">
+        @forelse ($turnamen as $item)
+            @php
+                $total   = (int) ($item->jadwal_pertandingan_count ?? 0);
+                $selesai = (int) ($item->jadwal_selesai_count ?? 0);
+                $persen  = $total > 0 ? round($selesai / $total * 100) : 0;
+                $sudah   = ($item->penetapan_juara_count ?? 0) > 0;
+                $siap    = $total > 0 && $selesai === $total;
+
+                if ($sudah) {
+                    [$kelas, $teks] = ['done', 'Juara ditetapkan'];
+                } elseif ($siap) {
+                    [$kelas, $teks] = ['ready', 'Siap ditetapkan'];
+                } elseif ($total === 0) {
+                    [$kelas, $teks] = ['none', 'Belum ada jadwal'];
+                } else {
+                    [$kelas, $teks] = ['wait', 'Pertandingan berjalan'];
+                }
+            @endphp
+
+            <div class="juara-row-card {{ $sudah ? 'done' : ($siap ? 'ready' : '') }}">
+                <div class="juara-row-main">
+                    <div class="juara-row-badges">
+                        <span class="juara-game-badge">{{ $item->kategoriKompetisi->game->nama_game ?? 'Umum' }}</span>
+                        <span class="juara-chip {{ $kelas }}">{{ $teks }}</span>
+                    </div>
+
+                    <h3 class="juara-row-title">{{ $item->nama_turnamen }}</h3>
+
+                    <div class="juara-row-sub">
+                        {{ $item->kategoriKompetisi->nama_kategori ?? 'Kategori Kompetisi' }}
+                    </div>
+                </div>
+
+                <div class="juara-row-right">
+                    <div class="juara-match-stat">
+                        @if ($total > 0)
+                            {{ $selesai }} / {{ $total }} pertandingan selesai
+                            <div class="juara-bar {{ $siap ? 'full' : '' }}"><span style="width: {{ $persen }}%"></span></div>
+                        @else
+                            <span style="color: var(--muted);">Belum ada pertandingan</span>
+                        @endif
+                    </div>
+
+                    <a href="{{ route('penetapan-juara.show', $item) }}"
+                       class="juara-action-btn {{ $siap && ! $sudah ? '' : 'ghost' }}">
+                        {{ $sudah ? 'Lihat juara' : ($siap ? 'Tetapkan juara' : 'Lihat detail') }}
+                    </a>
+                </div>
+            </div>
+        @empty
+            <div class="empty-juara">Belum ada turnamen.</div>
+        @endforelse
+    </div>
+
+    <div class="mt-4">{{ $turnamen->links('pagination::bootstrap-5') }}</div>
 </div>
 @endsection

@@ -369,14 +369,14 @@
                     <span>Hasil Pertandingan</span>
                 </a>
 
-                <a href="{{ route('laporan.index') }}" class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
-                    <i data-lucide="file-bar-chart" class="nav-icon"></i>
-                    <span>Laporan Rekapitulasi</span>
-                </a>
-
                 <a href="{{ route('penetapan-juara.index') }}" class="{{ request()->routeIs('penetapan-juara.*') ? 'active' : '' }}">
                     <i data-lucide="award" class="nav-icon"></i>
                     <span>Penetapan Juara</span>
+                </a>
+
+                <a href="{{ route('laporan.index') }}" class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                    <i data-lucide="file-bar-chart" class="nav-icon"></i>
+                    <span>Laporan Rekapitulasi</span>
                 </a>
             @else
                 <a href="{{ route('peserta.dashboard') }}" class="{{ request()->routeIs('peserta.dashboard') ? 'active' : '' }}">
@@ -418,10 +418,6 @@
                     <i data-lucide="award" class="nav-icon"></i>
                     <span>Penetapan Juara</span>
                 </a>
-
-                <a href="{{ route('peserta.laporan.index') }}" class="{{ request()->routeIs('peserta.laporan.*') ? 'active' : '' }}">
-                    <i data-lucide="file-bar-chart" class="nav-icon"></i>
-                    <span>Laporan Rekapitulasi</span>
 
             @endif
         </nav>
@@ -468,6 +464,8 @@
 <script>
     lucide.createIcons();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
