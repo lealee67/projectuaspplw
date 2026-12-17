@@ -1,65 +1,23 @@
 @extends('layouts.app')
 
+@section('title', 'Tambah Game - ARCHAMP')
+
 @section('content')
-<div class="container">
+<div class="gm-narrow">
 
-    <h3 class="mb-4">Tambah Game</h3>
+    <a href="{{ route('games.index') }}" class="gm-back">&larr; Kembali</a>
 
-    <div class="card">
-        <div class="card-body">
+    <div class="gm-head">
+        <h1>Tambah Game</h1>
+        <p class="gm-sub">Tambahkan game baru yang akan dipertandingkan.</p>
+    </div>
 
+    <div class="gm-card">
+        <div class="gm-card-body">
             <form action="{{ route('games.store') }}" method="POST">
                 @csrf
-
-                <div class="mb-3">
-                    <label class="form-label">Nama Game</label>
-                    <input type="text"
-                           name="nama_game"
-                           class="form-control"
-                           value="{{ old('nama_game') }}"
-                           placeholder="Masukkan nama game">
-
-                    @error('nama_game')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Developer</label>
-                    <input type="text"
-                           name="developer"
-                           class="form-control"
-                           value="{{ old('developer') }}"
-                           placeholder="Masukkan nama developer">
-
-                    @error('developer')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Status</label>
-                    <select name="status" class="form-select">
-                        <option value="">Pilih Status</option>
-                        <option value="aktif" {{ old('status') == 'aktif' ? 'selected' : '' }}>Aktif</option>
-                        <option value="nonaktif" {{ old('status') == 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
-                    </select>
-
-                    @error('status')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <button type="submit" class="btn btn-primary">
-                    Simpan
-                </button>
-
-                <a href="{{ route('games.index') }}" class="btn btn-secondary">
-                    Kembali
-                </a>
-
+                @include('games.form')
             </form>
-
         </div>
     </div>
 </div>

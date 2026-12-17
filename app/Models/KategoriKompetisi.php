@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class KategoriKompetisi extends Model
 {
@@ -21,5 +22,11 @@ class KategoriKompetisi extends Model
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);
+    }
+
+    // BARU: dipakai untuk proteksi hapus / ubah (aturan bisnis no. 8)
+    public function turnamen(): HasMany
+    {
+        return $this->hasMany(Turnamen::class, 'kategori_kompetisi_id');
     }
 }

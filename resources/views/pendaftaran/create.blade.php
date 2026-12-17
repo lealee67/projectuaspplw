@@ -227,9 +227,13 @@
 
     // Menambah anggota sesuai ketentuan kategori
     function tambahAnggota() {
-
-        let daftar = document.getElementById('daftar-anggota');
+    const daftar = document.getElementById('daftar-anggota');
         let pilihan = dropdownTurnamen.selectedOptions[0];
+
+        if (!daftar || !dropdownTurnamen) {
+            console.error('Elemen #turnamen atau #daftar-anggota tidak ditemukan');
+            return;
+    }
 
         // Turnamen harus sudah dipilih
         if (dropdownTurnamen.value === '') {
@@ -237,13 +241,20 @@
             return;
         }
 
-        // Batas maksimal anggota
-        let maksimal = Number(pilihan.dataset.maksimalAnggota);
+        // Cek jika atribut data-maksimal-anggota kosong atau bukan angka valid
+        const rawMaks = pilihan.dataset.maksimalAnggota;
+        const maksimal = Number(rawMaks);
 
+        if (!rawMaks || Number.isNaN(maksimal) || maksimal <= 0) {
+            alert('Batas maksimal anggota turnamen ini belum terbaca!');
+            return;
+        }
+
+        // Batas maksimal anggota
         let jumlahAnggota = daftar.querySelectorAll('.anggota-item').length;
 
         if (jumlahAnggota >= maksimal) {
-            alert('Jumlah anggota sudah mencapai batas maksimal!');
+            alert(`Jumlah anggota sudah mencapai batas maksimal (${maksimal})!`);
             return;
         }
 
@@ -263,7 +274,7 @@
 
                 <input type="text"
                     name="anggota[${nomorAnggota}][nama_anggota]"
-                    class="form-control"
+                    class="form-control input-nama-anggota"
                     required>
             </div>
 
@@ -272,7 +283,7 @@
 
                 <input type="text"
                     name="anggota[${nomorAnggota}][identitas_anggota]"
-                    class="form-control"
+                    class="form-control input-identitas-anggota"
                     required>
             </div>
 
@@ -281,7 +292,7 @@
 
                 <input type="text"
                     name="anggota[${nomorAnggota}][posisi]"
-                    class="form-control">
+                    class="form-control input-posisi">
             </div>
 
             <button type="button"
@@ -296,6 +307,10 @@
         daftar.appendChild(anggotaBaru);
 
         nomorAnggota++;
+
+        if (typeof aturTombolAnggota === 'function') {
+            aturTombolAnggota();
+        }
     }
 
     // Menghapus anggota

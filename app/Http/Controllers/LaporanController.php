@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -119,4 +120,82 @@ class LaporanController extends Controller
             WHERE d.pendaftaran_id = $alias.id ORDER BY d.id LIMIT 1
         ))";
     }
+
+    public function pesertaIndex(Request $request): View
+{
+    $turnamenId = $request->integer('turnamen_id');
+    $userId = Auth::id();
+
+    $pendaftaranSaya = DB::table('pendaftaran as p')
+        ->join('turnamen as t', 't.id', '=', 'p.turnamen_id')
+        ->join('kategori_kompetisi as k', 'k.id', '=', 't.kategori_kompetisi_id')
+        ->join('games as g', 'g.id', '=', 'k.game_id')
+        ->leftJoin('penetapan_juara as pj', function ($join) {
+            $join->on('pj.turnamen_id', '=', 'p.turnamen_id')
+                ->on('pj.pendaftaran_id', '=', 'p.id');
+        })
+        ->where('p.user_id', $userId)
+        ->when($turnamenId, fn ($q) => $q->where('t.id', $turnamenId))
+        ->selectRaw("
+            p.id AS pendaftaran_id,
+            p.turnamen_id,
+            p.status AS status_pendaftaran,
+            {$this->namaPeserta('p')} AS nama_peserta,
+            t.nama_turnamen,
+            k.nama_kategori,
+            g.nama_game,
+            pj.peringkat,
+            (SELECT COUNT(*) FROM jadwal_pertandingan j
+                WHERE j.turnamen_id = p.turnamen_id
+                  AND j.status = 'selesai'
+                  AND (j.peserta_1_id = p.id OR j.peserta_2_id = p.id)) AS main,
+            (SELECT COUNT(*) FROM hasil_pertandingan h
+                WHERE h.turnamen_id = p.turnamen_id
+                  AND h.pemenang_pendaftaran_id = p.id) AS menang
+        ")
+        ->orderByDesc('p.id')
+        ->get()
+        ->map(function ($row) {
+            $row->kalah = max(0, (int) $row->main - (int) $row->menang);
+            return $row;
+        });
+
+    $pendaftaranIdsSaya = $pendaftaranSaya->pluck('pendaftaran_id')->all();
+
+    $hasilPertandinganSaya = empty($pendaftaranIdsSaya)
+        ? collect()
+        : DB::table('hasil_pertandingan as h')
+            ->join('jadwal_pertandingan as j', 'j.id', '=', 'h.jadwal_pertandingan_id')
+            ->join('turnamen as t', 't.id', '=', 'h.turnamen_id')
+            ->leftJoin('pendaftaran as p1', 'p1.id', '=', 'j.peserta_1_id')
+            ->leftJoin('pendaftaran as p2', 'p2.id', '=', 'j.peserta_2_id')
+            ->join('pendaftaran as pw', 'pw.id', '=', 'h.pemenang_pendaftaran_id')
+            ->where(function ($q) use ($pendaftaranIdsSaya) {
+                $q->whereIn('j.peserta_1_id', $pendaftaranIdsSaya)
+                    ->orWhereIn('j.peserta_2_id', $pendaftaranIdsSaya);
+            })
+            ->when($turnamenId, fn ($q) => $q->where('t.id', $turnamenId))
+            ->selectRaw("
+                t.nama_turnamen,
+                j.tanggal_pertandingan,
+                {$this->namaPeserta('p1')} AS peserta_1,
+                {$this->namaPeserta('p2')} AS peserta_2,
+                h.skor_peserta_1,
+                h.skor_peserta_2,
+                {$this->namaPeserta('pw')} AS pemenang,
+                h.pemenang_pendaftaran_id
+            ")
+            ->orderByDesc('j.tanggal_pertandingan')
+            ->orderByDesc('j.id')
+            ->get();
+
+    return view('peserta.laporan.index', [
+        'daftarTurnamen'         => DB::table('turnamen')->orderBy('nama_turnamen')->get(['id', 'nama_turnamen']),
+        'turnamenId'             => $turnamenId,
+        'pendaftaranSaya'        => $pendaftaranSaya,
+        'pendaftaranIdsSaya'     => $pendaftaranIdsSaya,
+        'hasilPertandinganSaya'  => $hasilPertandinganSaya,
+        'juara'                  => $this->juara($turnamenId),
+    ]);
+}
 }

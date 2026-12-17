@@ -178,7 +178,7 @@
     {{-- WELCOME BANNER --}}
     <section class="welcome-banner">
         <h2>
-            Halo, {{ optional(Auth::user())->nama ?? 'Peserta' }}! 👋
+            Halo, {{ optional(Auth::user())->nama ?? 'Peserta' }}!
         </h2>
 
         <p>
@@ -225,19 +225,23 @@
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">📅</div>
+            <div class="card-icon">
+                <i data-lucide="calendar"></i>
+            </div>
             <h3>Jadwal Pertandingan</h3>
             <p>
                 Lihat jadwal pertandingan dan
                 informasi waktu kompetisi.
             </p>
-            <a href="#" class="card-link">
+            <a href="{{ route('jadwal-pertandingan.index') }}" class="card-link">
                 Lihat Jadwal →
             </a>
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">📊</div>
+            <div class="card-icon">
+                <i data-lucide="file-bar-chart"></i>
+            </div>
             <h3>Hasil Pertandingan</h3>
             <p>
                 Pantau hasil pertandingan dan
@@ -249,7 +253,9 @@
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">🥇</div>
+            <div class="card-icon">
+                <i data-lucide="award"></i>
+            </div>
             <h3>Daftar Juara</h3>
             <p>
                 Lihat informasi pemenang dan

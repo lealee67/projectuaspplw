@@ -13,7 +13,6 @@ class Pendaftaran extends Model
         'user_id',
         'nama_tim',
         'status',
-        'alasan_penolakan'
     ];
 
     public function turnamen()
@@ -25,6 +24,7 @@ class Pendaftaran extends Model
     {
         return $this->belongsTo(User::class);
     }
+
     public function detailPendaftaran()
     {
         return $this->hasMany(DetailPendaftaran::class);

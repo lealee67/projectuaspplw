@@ -18,7 +18,9 @@ class PendaftaranController extends Controller
             ->where('status', 'dibuka')
             ->get();
 
-        return view('pendaftaran.create', compact('turnamen'));
+        $kategoriKompetisi = KategoriKompetisi::all()->keyBy('id');
+
+        return view('pendaftaran.create', compact('turnamen', 'kategoriKompetisi'));
     }
 
     public function store(Request $request)
@@ -32,22 +34,22 @@ class PendaftaranController extends Controller
             'anggota.*.posisi' => 'nullable|string|max:50',
         ]);
 
-        // cari turnamen
-        $pilihanTurnamen = Turnamen::findOrFail(
-            $validated['turnamen_id']
-        );
+        $pilihanTurnamen = Turnamen::with('kategoriKompetisi')->findOrFail($validated['turnamen_id']);
 
-        // cek status turnamen
-        if ($pilihanTurnamen->status != 'dibuka') {
+        if ($pilihanTurnamen->status !== 'dibuka') {
             return back()->withErrors([
                 'turnamen_id' => 'Turnamen sudah tidak dibuka.'
             ])->withInput();
         }
 
         // cari kategori kompetisi
-        $kategori = KategoriKompetisi::findOrFail(
-            $pilihanTurnamen->kategori_kompetisi_id
-        );
+        $kategori = $pilihanTurnamen->kategoriKompetisi;
+
+        if (!$kategori) {
+            return back()->withErrors([
+                'anggota' => 'Kategori kompetisi tidak ditemukan.'
+            ])->withInput();
+        }
 
         // cek tipe peserta
         $tipePeserta = strtolower($kategori->tipe_peserta);
@@ -83,11 +85,10 @@ class PendaftaranController extends Controller
 
         // simpan pendaftaran dan anggota
         DB::transaction(function () use ($validated, $pilihanTurnamen) {
-
             $pendaftaran = Pendaftaran::create([
                 'turnamen_id' => $pilihanTurnamen->id,
                 'user_id' => Auth::id(),
-                'nama_tim' => $validated['nama_tim'],
+                'nama_tim' => $validated['nama_tim'] ?? null,
                 'status' => 'menunggu',
             ]);
 
@@ -107,10 +108,7 @@ class PendaftaranController extends Controller
 
     public function index()
     {
-        $pendaftaran = Pendaftaran::with([
-            'turnamen.kategoriKompetisi.game',
-            'detailPendaftaran'
-        ])
+        $pendaftaran = Pendaftaran::with(['turnamen.kategoriKompetisi.game', 'detailPendaftaran'])
             ->where('user_id', Auth::id())
             ->latest()
             ->paginate(10);
