@@ -8,10 +8,11 @@ use App\Http\Controllers\GameController;
 use App\Http\Controllers\KategoriKompetisiController;
 use App\Http\Controllers\JadwalPertandinganController;
 use App\Http\Controllers\HasilPertandinganController;
-use App\Http\Controllers\TurnamenController;
-use App\Http\Controllers\PenetapanJuaraController;
-use App\Http\Controllers\VerifikasiPendaftaranController;
+use App\Http\Controllers\GuestInfoController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PenetapanJuaraController;
+use App\Http\Controllers\TurnamenController;
+use App\Http\Controllers\VerifikasiPendaftaranController;
 use App\Http\Controllers\KompetisiController;
 use App\Http\Controllers\LaporanController;
 
@@ -20,10 +21,17 @@ Route::get('/', function () {
     return view('guest.home');
 });
 
-// login dan regis
+// guest games and tournaments info
+Route::get('/info/games', [GuestInfoController::class, 'games'])
+->name('guest.games');
+
+Route::get('/info/turnamen', [GuestInfoController::class, 'turnamen'])
+->name('guest.turnamen');
+
+//login dan regis
 Auth::routes();
 
-// dashboard peserta
+//dashboard peserta
 Route::middleware(['auth', 'role:peserta'])->group(function () {
     Route::get('/dashboard/peserta', function () {
         return view('peserta.dashboard');
