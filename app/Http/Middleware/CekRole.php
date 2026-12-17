@@ -13,10 +13,11 @@ class CekRole
         $role = strtolower(trim((string) session('user_role')));
         $roles = array_map('strtolower', $roles);
 
-        if (in_array($role, $roles)) {
-            return $next($request);
-        }
 
-    abort(403, 'Akses ditolak.');
-    }
+            if ($role && in_array($role, $roles, true)) {
+                return $next($request);
+            }
+
+            abort(403, 'Akses ditolak.');
+        }
 }

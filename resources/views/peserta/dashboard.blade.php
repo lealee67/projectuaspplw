@@ -197,25 +197,29 @@
     <div class="dashboard-grid">
 
         <div class="dashboard-card">
-            <div class="card-icon">🏆</div>
+            <div class="card-icon">
+                <i data-lucide="trophy"></i>
+            </div>
             <h3>Lihat Turnamen</h3>
             <p>
                 Temukan berbagai turnamen e-sports
                 dan informasi kompetisi yang tersedia.
             </p>
-            <a href="#" class="card-link">
+            <a href="{{ route('kompetisi.index') }}" class="card-link">
                 Lihat Turnamen →
             </a>
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">📝</div>
+            <div class="card-icon">
+                <i data-lucide="clipboard-list"></i>
+            </div>
             <h3>Pendaftaran Saya</h3>
             <p>
                 Pantau informasi dan status pendaftaran
                 turnamen yang kamu ikuti.
             </p>
-            <a href="#" class="card-link">
+            <a href="{{ route('pendaftaran.index') }}" class="card-link">
                 Lihat Pendaftaran →
             </a>
         </div>

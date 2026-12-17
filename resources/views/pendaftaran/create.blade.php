@@ -2,18 +2,6 @@
 
 @section('content')
 
-@if (session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-
-        <button type="button"
-            class="btn-close position-absolute top-50 end-0 translate-middle-y me-3"
-            data-bs-dismiss="alert"
-            aria-label="Close">
-        </button>
-    </div>
-@endif
-
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-9">
@@ -25,11 +13,17 @@
 
                 <div class="card-body">
 
-                    {{-- pesan error --}}
+                    {{-- Pesan sukses --}}
+                    @if (session('success'))
+                        <div class="alert alert-success">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
+                    {{-- Pesan error --}}
                     @if ($errors->any())
                         <div class="alert alert-danger">
                             <strong>Periksa kembali data yang dimasukkan:</strong>
-
                             <ul class="mb-0 mt-2">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
@@ -38,47 +32,55 @@
                         </div>
                     @endif
 
-                    {{-- form pendaftaran --}}
+                    {{-- Form pendaftaran --}}
                     <form method="POST" action="{{ route('pendaftaran.store') }}">
                         @csrf
 
-                        {{-- pilihan turnamen --}}
+                        {{-- Pilihan turnamen --}}
                         <div class="mb-3">
                             <label class="form-label">Pilih Turnamen</label>
 
-                            <select id="turnamen" name="turnamen_id" class="form-select" required>
-                            <option value="">-- Pilih Turnamen --</option>
+                            <select id="turnamen"
+                                name="turnamen_id"
+                                class="form-select"
+                                required>
 
-                            @foreach ($turnamen as $t)
+                                <option value="">-- Pilih Turnamen --</option>
 
-                                @php
-                                    $kategori = $kategoriKompetisi[$t->kategori_kompetisi_id] ?? null;
-                                @endphp
+                                @foreach ($turnamen as $t)
 
-                                <option value="{{ $t->id }}"
-                                    data-kategori="{{ $kategori ? $kategori->nama_kategori : '' }}"
-                                    data-tipe-peserta="{{ $kategori ? $kategori->tipe_peserta : '' }}"
-                                    data-minimal-anggota="{{ $kategori ? $kategori->minimal_anggota : '' }}"
-                                    data-maksimal-anggota="{{ $kategori ? $kategori->maksimal_anggota : '' }}"
-                                    {{ old('turnamen_id') == $t->id ? 'selected' : '' }}>
+                                    @php
+                                        $kategori = $t->kategoriKompetisi;
+                                    @endphp
 
-                                    {{ $t->nama_turnamen }}
+                                    <option value="{{ $t->id }}"
+                                        data-kategori="{{ $kategori ? $kategori->nama_kategori : '' }}"
+                                        data-tipe-peserta="{{ $kategori ? $kategori->tipe_peserta : '' }}"
+                                        data-minimal-anggota="{{ $kategori ? $kategori->minimal_anggota : '' }}"
+                                        data-maksimal-anggota="{{ $kategori ? $kategori->maksimal_anggota : '' }}"
+                                        {{ old('turnamen_id') == $t->id ? 'selected' : '' }}>
 
-                                </option>
+                                        {{ $t->nama_turnamen }}
 
-                             @endforeach
-                        </select>
+                                    </option>
+
+                                @endforeach
+
+                            </select>
                         </div>
 
-                        {{-- detail kategori kompetisi --}}
+                        {{-- Detail kategori kompetisi --}}
                         <div id="detail-turnamen" style="display: none;">
                             <p id="detail-kategori"></p>
                             <p id="detail-minimal-anggota"></p>
                             <p id="detail-maksimal-anggota"></p>
                         </div>
 
-                        {{-- nama tim --}}
-                        <div class="mb-4" id="bagian-nama-tim" style="display: none;">
+                        {{-- Nama tim --}}
+                        <div class="mb-4"
+                            id="bagian-nama-tim"
+                            style="display: none;">
+
                             <label class="form-label">Nama Tim</label>
 
                             <input type="text"
@@ -86,24 +88,38 @@
                                 name="nama_tim"
                                 class="form-control"
                                 value="{{ old('nama_tim') }}"
-                                placeholder=" ">
+                                placeholder="Masukkan nama tim">
                         </div>
 
                         <hr>
 
-                        {{-- data anggota --}}
-                        <h5 class="mb-3" id="judul-data-anggota">Data Anggota</h5>
+                        {{-- Data anggota --}}
+                        <h5 class="mb-3" id="judul-data-anggota">
+                            Data Anggota
+                        </h5>
 
                         <div id="daftar-anggota">
 
-                            @foreach (old('anggota', [['nama_anggota' => '', 'identitas_anggota' => '', 'posisi' => '']]) as $i => $anggota)
+                            @foreach (
+                                old('anggota', [
+                                    [
+                                        'nama_anggota' => '',
+                                        'identitas_anggota' => '',
+                                        'posisi' => ''
+                                    ]
+                                ]) as $i => $anggota
+                            )
 
                                 <div class="anggota-item border rounded p-3 mb-3">
 
-                                    <h6 class="mb-3 judul-anggota">Anggota {{ $i + 1 }}</h6>
+                                    <h6 class="mb-3 judul-anggota">
+                                        Anggota {{ $i + 1 }}
+                                    </h6>
 
                                     <div class="mb-3">
-                                        <label class="form-label label-nama-anggota">Nama Anggota</label>
+                                        <label class="form-label label-nama-anggota">
+                                            Nama Anggota
+                                        </label>
 
                                         <input type="text"
                                             name="anggota[{{ $i }}][nama_anggota]"
@@ -113,7 +129,9 @@
                                     </div>
 
                                     <div class="mb-3">
-                                        <label class="form-label">Nomor Identitas</label>
+                                        <label class="form-label">
+                                            Nomor Identitas
+                                        </label>
 
                                         <input type="text"
                                             name="anggota[{{ $i }}][identitas_anggota]"
@@ -145,7 +163,7 @@
 
                         </div>
 
-                        {{-- tombol --}}
+                        {{-- Tombol --}}
                         <div class="d-flex justify-content-between align-items-center mt-4">
 
                             <button type="button"
@@ -173,10 +191,10 @@
 </div>
 
 <script>
-
     const dropdownTurnamen = document.getElementById('turnamen');
     const detailTurnamen = document.getElementById('detail-turnamen');
 
+    // Menampilkan detail turnamen ketika pilihan berubah
     dropdownTurnamen.addEventListener('change', function() {
 
         const pilihan = dropdownTurnamen.selectedOptions[0];
@@ -191,39 +209,39 @@
         const minimalAnggota = pilihan.dataset.minimalAnggota;
         const maksimalAnggota = pilihan.dataset.maksimalAnggota;
 
-        document.getElementById('detail-kategori').textContent = `Kategori : ` + kategori;
-        document.getElementById('detail-minimal-anggota').textContent = `Minimal Anggota : ` + minimalAnggota;
-        document.getElementById('detail-maksimal-anggota').textContent = `Maksimal Anggota : ` + maksimalAnggota;
+        document.getElementById('detail-kategori').textContent =
+            'Kategori : ' + kategori;
+
+        document.getElementById('detail-minimal-anggota').textContent =
+            'Minimal Anggota : ' + minimalAnggota;
+
+        document.getElementById('detail-maksimal-anggota').textContent =
+            'Maksimal Anggota : ' + maksimalAnggota;
 
         detailTurnamen.style.display = 'block';
 
         aturTombolAnggota();
-
     });
-
-    aturTombolAnggota();
 
     let nomorAnggota = {{ count(old('anggota', [['nama_anggota' => '', 'identitas_anggota' => '', 'posisi' => '']])) }};
 
-    // nambah anggota sesuai ketentuan kategori
+    // Menambah anggota sesuai ketentuan kategori
     function tambahAnggota() {
 
         let daftar = document.getElementById('daftar-anggota');
         let pilihan = dropdownTurnamen.selectedOptions[0];
 
-    // turnamen harus sudah dipilih
+        // Turnamen harus sudah dipilih
         if (dropdownTurnamen.value === '') {
             alert('Pilih turnamen terlebih dahulu!');
             return;
         }
 
-        // batas maksimal anggota
+        // Batas maksimal anggota
         let maksimal = Number(pilihan.dataset.maksimalAnggota);
 
-        // hitung anggota yang sudah ada
         let jumlahAnggota = daftar.querySelectorAll('.anggota-item').length;
 
-        // cek jumlah anggota sudah mencapai batas atau belum
         if (jumlahAnggota >= maksimal) {
             alert('Jumlah anggota sudah mencapai batas maksimal!');
             return;
@@ -234,10 +252,15 @@
         anggotaBaru.className = 'anggota-item border rounded p-3 mb-3';
 
         anggotaBaru.innerHTML = `
-            <h6 class="mb-3 judul-anggota">Anggota ${nomorAnggota + 1}</h6>
+            <h6 class="mb-3 judul-anggota">
+                Anggota ${nomorAnggota + 1}
+            </h6>
 
             <div class="mb-3">
-                <label class="form-label  label-nama-anggota">Nama Anggota</label>
+                <label class="form-label label-nama-anggota">
+                    Nama Anggota
+                </label>
+
                 <input type="text"
                     name="anggota[${nomorAnggota}][nama_anggota]"
                     class="form-control"
@@ -246,6 +269,7 @@
 
             <div class="mb-3">
                 <label class="form-label">Nomor Identitas</label>
+
                 <input type="text"
                     name="anggota[${nomorAnggota}][identitas_anggota]"
                     class="form-control"
@@ -254,6 +278,7 @@
 
             <div class="mb-3 bagian-posisi">
                 <label class="form-label">Posisi</label>
+
                 <input type="text"
                     name="anggota[${nomorAnggota}][posisi]"
                     class="form-control">
@@ -273,11 +298,10 @@
         nomorAnggota++;
     }
 
-    // hapus anggota
+    // Menghapus anggota
     function hapusAnggota(tombol) {
 
         let daftar = document.getElementById('daftar-anggota');
-
         let pilihan = dropdownTurnamen.selectedOptions[0];
 
         if (dropdownTurnamen.value === '') {
@@ -290,16 +314,13 @@
         let jumlahAnggota = daftar.querySelectorAll('.anggota-item').length;
 
         if (jumlahAnggota > minimal) {
-
             tombol.closest('.anggota-item').remove();
-
         } else {
-
             alert('Jumlah anggota sudah mencapai batas minimal!');
         }
     }
 
-
+    // Mengatur tampilan berdasarkan tipe peserta
     function aturTombolAnggota() {
 
         let bagianNamaTim = document.getElementById('bagian-nama-tim');
@@ -317,7 +338,7 @@
 
         let pilihan = dropdownTurnamen.selectedOptions[0];
 
-        // tampilan ketika belum memilih turnamen
+        // Tampilan ketika belum memilih turnamen
         if (dropdownTurnamen.value === '') {
 
             judulData.textContent = 'Data Pendaftar';
@@ -331,6 +352,7 @@
             });
 
             bagianNamaTim.style.display = 'none';
+
             bagianPosisi.forEach(function(bagian) {
                 bagian.style.display = 'none';
             });
@@ -340,6 +362,7 @@
             });
 
             tombolTambah.style.display = 'none';
+
             tombolHapus.forEach(function(tombol) {
                 tombol.style.display = 'none';
             });
@@ -347,9 +370,9 @@
             return;
         }
 
-        let tipePeserta = pilihan.dataset.tipePeserta.toLowerCase();
+        let tipePeserta = (pilihan.dataset.tipePeserta || '').toLowerCase();
 
-        // kategori individu
+        // Kategori individu
         if (tipePeserta === 'individu') {
 
             judulData.textContent = 'Data Pendaftar';
@@ -375,13 +398,14 @@
             });
 
             tombolTambah.style.display = 'none';
+
             tombolHapus.forEach(function(tombol) {
                 tombol.style.display = 'none';
             });
 
         } else {
 
-            // kategori tim
+            // Kategori tim
             judulData.textContent = 'Data Anggota';
 
             judulAnggota.forEach(function(judul, index) {
@@ -409,5 +433,9 @@
             });
         }
     }
+
+    // Mengatur tampilan awal, termasuk ketika ada old input
+    dropdownTurnamen.dispatchEvent(new Event('change'));
 </script>
+
 @endsection

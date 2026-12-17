@@ -205,7 +205,11 @@
     {{-- WELCOME BANNER --}}
     <section class="welcome-banner">
         <h2>
+<<<<<<< HEAD
             Halo, {{ optional(Auth::user())->nama ?? 'Panitia' }}! 👋
+=======
+            Halo, {{ optional(Auth::user())->nama ?? 'Panitia' }}!
+>>>>>>> origin/fitur/anggota-3
         </h2>
 
         <p>
@@ -233,7 +237,9 @@
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">🏆</div>
+            <div class="card-icon">
+                <i data-lucide="swords"></i>
+            </div>
             <h3>Kategori Kompetisi</h3>
             <p>
                 Atur kategori, tipe peserta, dan
@@ -246,17 +252,21 @@
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">📋</div>
+            <div class="card-icon">
+                <i data-lucide="trophy"></i>
+            </div>
             <h3>Kelola Turnamen</h3>
             <p>
                 Atur informasi dan pengelolaan
                 turnamen e-sports.
             </p>
-            <a href="#" class="card-link">Kelola Turnamen →</a>
+            <a href="{{route('turnamen.index')}}" class="card-link">Kelola Turnamen →</a>
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">📝</div>
+            <div class="card-icon">
+                <i data-lucide="clipboard-list"></i>
+            </div>
             <h3>Verifikasi Pendaftaran</h3>
             <p>
                 Periksa dan kelola pendaftaran
@@ -266,7 +276,9 @@
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">📅</div>
+            <div class="card-icon">
+                <i data-lucide="calendar"></i>
+            </div>
             <h3>Jadwal Pertandingan</h3>
             <p>
                 Atur jadwal dan informasi
@@ -276,7 +288,9 @@
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">📊</div>
+            <div class="card-icon">
+                <i data-lucide="file-bar-chart"></i>
+            </div>
             <h3>Hasil Pertandingan</h3>
             <p>
                 Kelola hasil pertandingan dan

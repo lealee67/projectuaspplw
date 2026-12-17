@@ -10,17 +10,19 @@ use App\Models\Turnamen;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
-
 class PendaftaranController extends Controller
 {
-    public function create(){
-        $turnamen = Turnamen::where('status', 'dibuka')->get();
-        $kategoriKompetisi = KategoriKompetisi::all()->keyBy('id');
+    public function create()
+    {
+        $turnamen = Turnamen::with('kategoriKompetisi')
+            ->where('status', 'dibuka')
+            ->get();
 
-        return view('pendaftaran.create', compact('turnamen', 'kategoriKompetisi'));
+        return view('pendaftaran.create', compact('turnamen'));
     }
 
-        public function store(Request $request){
+    public function store(Request $request)
+    {
         $validated = $request->validate([
             'turnamen_id' => 'required|exists:turnamen,id',
             'nama_tim' => 'nullable|string|max:100',
@@ -31,70 +33,88 @@ class PendaftaranController extends Controller
         ]);
 
         // cari turnamen
-        $pilihanTurnamen = Turnamen::findOrFail($validated['turnamen_id']);
+        $pilihanTurnamen = Turnamen::findOrFail(
+            $validated['turnamen_id']
+        );
 
         // cek status turnamen
-            if ($pilihanTurnamen->status != 'dibuka') {
-                return back()->withErrors([
-                    'turnamen_id' => 'Turnamen sudah tidak dibuka.'
-                ])->withInput();
-            }
+        if ($pilihanTurnamen->status != 'dibuka') {
+            return back()->withErrors([
+                'turnamen_id' => 'Turnamen sudah tidak dibuka.'
+            ])->withInput();
+        }
 
         // cari kategori kompetisi
         $kategori = KategoriKompetisi::findOrFail(
             $pilihanTurnamen->kategori_kompetisi_id
         );
 
-        // cek tipe peserta dan jumlah anggota
+        // cek tipe peserta
         $tipePeserta = strtolower($kategori->tipe_peserta);
 
-            if (!in_array($tipePeserta, ['individu', 'tim'])){
-                return back()->withErrors([
-                    'anggota' => 'Tipe peserta tidak valid.'
-                ])->withInput();
-            }
+        if (!in_array($tipePeserta, ['individu', 'tim'])) {
+            return back()->withErrors([
+                'anggota' => 'Tipe peserta tidak valid.'
+            ])->withInput();
+        }
 
+        // cek jumlah anggota
         $jumlahAnggota = count($validated['anggota']);
 
-            if ($jumlahAnggota < $kategori->minimal_anggota || $jumlahAnggota > $kategori->maksimal_anggota) {
-                return back()->withErrors([
-                    'anggota' => 'Jumlah anggota tidak sesuai dengan ketentuan kategori.'
-                ])->withInput();
-            }
+        if (
+            $jumlahAnggota < $kategori->minimal_anggota ||
+            $jumlahAnggota > $kategori->maksimal_anggota
+        ) {
+            return back()->withErrors([
+                'anggota' => 'Jumlah anggota tidak sesuai dengan ketentuan kategori.'
+            ])->withInput();
+        }
 
-
-        //validasi nama tim untuk kategori tim
-        if ($tipePeserta == 'tim'){
+        // validasi nama tim
+        if ($tipePeserta == 'tim') {
             $request->validate([
                 'nama_tim' => 'required|string|max:100',
             ]);
+
+            $validated['nama_tim'] = $request->nama_tim;
         } else {
-            $validated['nama_tim'] = null; // set nama_tim ke null untuk kategori individu
+            $validated['nama_tim'] = null;
         }
 
-        // simpan data pendaftaran dan anggota
+        // simpan pendaftaran dan anggota
         DB::transaction(function () use ($validated, $pilihanTurnamen) {
 
-        // data pendaftaran
-        $pendaftaran = Pendaftaran::create([
-            'turnamen_id' => $pilihanTurnamen->id,
-            'user_id' => Auth::id(),
-            'nama_tim' => $validated['nama_tim'],
-            'status' => 'menunggu',
-        ]);
-
-        // simpan data anggota
-        foreach ($validated['anggota'] as $anggota) {
-            DetailPendaftaran::create([
-                'pendaftaran_id' => $pendaftaran->id,
-                'nama_anggota' => $anggota['nama_anggota'],
-                'identitas_anggota' => $anggota['identitas_anggota'],
-                'posisi' => $anggota['posisi'] ?? null,
+            $pendaftaran = Pendaftaran::create([
+                'turnamen_id' => $pilihanTurnamen->id,
+                'user_id' => Auth::id(),
+                'nama_tim' => $validated['nama_tim'],
+                'status' => 'menunggu',
             ]);
-        }
 
+            foreach ($validated['anggota'] as $anggota) {
+                DetailPendaftaran::create([
+                    'pendaftaran_id' => $pendaftaran->id,
+                    'nama_anggota' => $anggota['nama_anggota'],
+                    'identitas_anggota' => $anggota['identitas_anggota'],
+                    'posisi' => $anggota['posisi'] ?? null,
+                ]);
+            }
         });
-        return redirect()->route('pendaftaran.create')
+
+        return redirect()->route('pendaftaran.index')
             ->with('success', 'Pendaftaran berhasil dikirim!');
-        }
     }
+
+    public function index()
+    {
+        $pendaftaran = Pendaftaran::with([
+            'turnamen.kategoriKompetisi.game',
+            'detailPendaftaran'
+        ])
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->paginate(10);
+
+        return view('pendaftaran.index', compact('pendaftaran'));
+    }
+}

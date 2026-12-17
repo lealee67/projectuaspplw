@@ -3,11 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'Archamp') }}</title>
-
 
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 
@@ -26,7 +24,8 @@
             --muted: #7B8798;
             --border: #E8ECF2;
         }
-               * {
+
+        * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -39,13 +38,10 @@
             min-height: 100vh;
         }
 
-                a {
+        a {
             text-decoration: none;
             color: inherit;
         }
-
-
-        /* NAVBAR GUEST */
 
         .guest-navbar {
             height: 76px;
@@ -100,8 +96,6 @@
             background: var(--navy-dark);
             color: var(--gold);
         }
-
-        /* AUTHENTICATED LAYOUT */
 
         .app-layout {
             display: flex;
@@ -185,8 +179,6 @@
             color: var(--gold);
         }
 
-        /* MAIN CONTENT */
-
         .main-wrapper {
             flex: 1;
             min-width: 0;
@@ -239,8 +231,6 @@
         .guest-main {
             min-height: calc(100vh - 76px);
         }
-
-        /* RESPONSIVE */
 
         @media (max-width: 768px) {
             .guest-navbar {
@@ -321,14 +311,14 @@
             <a href="/">Beranda</a>
             <a href="/#tentang">Tentang</a>
             <a href="/#fitur">Fitur</a>
+
             @if (Route::has('login'))
-            <a href="{{ route('login') }}" class="login-btn">Masuk</a>
+                <a href="{{ route('login') }}" class="login-btn">Masuk</a>
             @endif
 
             @if (Route::has('register'))
-            <a href="{{ route('register') }}" class="register-btn">Daftar</a>
+                <a href="{{ route('register') }}" class="register-btn">Daftar</a>
             @endif
-
         </div>
     </nav>
 
@@ -378,17 +368,25 @@
                         <span>⚑</span> Hasil Pertandingan
                     </a>
 
+                    <a href="{{ route('laporan.index') }}">
+                        <span>📊</span> Laporan Rekapitulasi
+                    </a>
+
+                    <a href="{{ route('penetapan-juara.index') }}">
+                        <span>🏅</span> Penetapan Juara
+                    </a>
+
                 @else
 
                     <a href="{{ route('peserta.dashboard') }}">
                         <span>▦</span> Dashboard
                     </a>
 
-                    <a href="{{ route('turnamen.daftar') }}">
-                        <span>🏆</span> Daftar Turnamen
+                    <a href="{{ route('kompetisi.index') }}">
+                        <span>🏆</span> Turnamen
                     </a>
 
-                    <a href="#">
+                    <a href="{{ route('pendaftaran.index') }}">
                         <span>📋</span> Pendaftaran Saya
                     </a>
 
@@ -443,4 +441,9 @@
 @endguest
 
 </body>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+    lucide.createIcons();
+</script>
 </html>
