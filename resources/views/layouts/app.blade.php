@@ -318,8 +318,9 @@
             <a href="/">Beranda</a>
             <a href="{{ route('guest.games') }}">Games</a>
             <a href="{{ route('guest.turnamen') }}">Turnamen</a>
-            <a href="/#tentang">Tentang</a>
             <a href="/#fitur">Fitur</a>
+            <a href="/#tentang">Tentang</a>
+
 
             @if (Route::has('login'))
                 <a href="{{ route('login') }}" class="login-btn">Masuk</a>
@@ -358,7 +359,7 @@
                 </a>
 
                 <a href="{{ route('kategori-kompetisi.index') }}" class="{{ request()->routeIs('kategori-kompetisi.*') ? 'active' : '' }}">
-                    
+
                     <i data-lucide="swords" class="nav-icon"></i>
                     <span>Kategori Kompetisi</span>
                 </a>

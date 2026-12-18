@@ -296,46 +296,6 @@
 
     </div>
 
-    {{-- QUICK ACCESS --}}
-    <section class="quick-access">
-
-        <h2 class="dashboard-section-title">
-            Akses Cepat
-        </h2>
-
-        <div class="quick-list">
-
-            <a href="{{ route('kategori-kompetisi.index') }}"
-               class="quick-item">
-                <span class="quick-icon">
-                    <i data-lucide="swords"></i>
-                </span>
-                <span>Kategori Kompetisi</span>
-            </a>
-
-            <a href="{{ route('turnamen.index') }}" class="quick-item">
-                <span class="quick-icon">
-                    <i data-lucide="trophy"></i>
-                </span>
-                <span>Jadwal Pertandingan</span>
-            </a>
-
-            <a href="{{ route('laporan.index') }}" class="quick-item">
-                <span class="quick-icon">
-                    <i data-lucide="file-bar-chart"></i>
-                </span>
-                <span>Hasil Pertandingan</span>
-            </a>
-
-            <a href="{{ route('games.index') }}" class="quick-item">
-                <span class="quick-icon">
-                    <i data-lucide="gamepad-2"></i>
-                </span>
-                <span>Kelola Game</span>
-            </a>
-
-        </div>
-
     </section>
 
 </div>

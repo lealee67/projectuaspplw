@@ -180,7 +180,8 @@ class HasilPertandinganController extends Controller
 
     $query = HasilPertandingan::with([
         'turnamen.kategoriKompetisi.game',
-        'jadwalPertandingan',
+        'jadwalPertandingan.peserta1.detailPendaftaran',
+        'jadwalPertandingan.peserta2.detailPendaftaran',
         'pemenang.detailPendaftaran',
     ]);
 
@@ -210,6 +211,6 @@ class HasilPertandinganController extends Controller
 
     $results = $query->latest()->paginate(9)->withQueryString();
 
-    return view('peserta.hasil.index', compact('results', 'tournaments'));
+    return view('peserta.hasil-pertandingan.index', compact('results', 'tournaments'));
     }
 }
