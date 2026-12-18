@@ -3,14 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Archamp') }}</title>
+    <title>@yield('title', config('app.name', 'ARCHAMP'))</title>
 
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,7 +25,8 @@
             --muted: #7B8798;
             --border: #E8ECF2;
         }
-               * {
+
+        * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -39,14 +39,13 @@
             min-height: 100vh;
         }
 
-                a {
+        a {
             text-decoration: none;
             color: inherit;
         }
 
 
         /* NAVBAR GUEST */
-
         .guest-navbar {
             height: 76px;
             background: var(--white);
@@ -102,7 +101,6 @@
         }
 
         /* AUTHENTICATED LAYOUT */
-
         .app-layout {
             display: flex;
             min-height: 100vh;
@@ -186,7 +184,6 @@
         }
 
         /* MAIN CONTENT */
-
         .main-wrapper {
             flex: 1;
             min-width: 0;
@@ -323,14 +320,14 @@
             <a href="{{ route('guest.turnamen') }}">Turnamen</a>
             <a href="/#tentang">Tentang</a>
             <a href="/#fitur">Fitur</a>
+
             @if (Route::has('login'))
-            <a href="{{ route('login') }}" class="login-btn">Masuk</a>
+                <a href="{{ route('login') }}" class="login-btn">Masuk</a>
             @endif
 
             @if (Route::has('register'))
-            <a href="{{ route('register') }}" class="register-btn">Daftar</a>
+                <a href="{{ route('register') }}" class="register-btn">Daftar</a>
             @endif
-
         </div>
     </nav>
 
@@ -349,62 +346,95 @@
             <div class="sidebar-label">MENU UTAMA</div>
 
             <nav class="sidebar-menu">
+            @if($isPanitia)
+                <a href="{{ route('panitia.dashboard') }}" class="{{ request()->routeIs('panitia.dashboard') ? 'active' : '' }}">
+                    <i data-lucide="layout-grid" class="nav-icon"></i>
+                    <span>Dashboard</span>
+                </a>
 
-                @if($isPanitia)
+                <a href="{{ route('games.index') }}" class="{{ request()->routeIs('games.*') ? 'active' : '' }}">
+                    <i data-lucide="gamepad-2" class="nav-icon"></i>
+                    <span>Kelola Game</span>
+                </a>
 
-                    <a href="{{ route('panitia.dashboard') }}">
-                    Dashboard
-                    </a>
+                <a href="{{ route('kategori-kompetisi.index') }}" class="{{ request()->routeIs('kategori-kompetisi.*') ? 'active' : '' }}">
+                    
+                    <i data-lucide="swords" class="nav-icon"></i>
+                    <span>Kategori Kompetisi</span>
+                </a>
 
-                    <a href="{{ route('games.index') }}">
-                     Kelola Game
-                    </a>
+                <a href="{{ route('verifikasi-pendaftaran.index') }}" class="{{ request()->routeIs('verifikasi-pendaftaran.*') ? 'active' : '' }}">
+                    <i data-lucide="list-checks" class="nav-icon"></i>
+                    <span>Verifikasi Pendaftaran</span>
+                </a>
 
-                    <a href="{{ route('kategori-kompetisi.index') }}">
-                     Kategori Kompetisi
-                    </a>
+                <a href="{{ route('turnamen.index') }}" class="{{ request()->routeIs('turnamen.*') ? 'active' : '' }}">
+                    <i data-lucide="trophy" class="nav-icon"></i>
+                    <span>Kelola Turnamen</span>
+                </a>
 
-                    <a href="{{ route('turnamen.index') }}">
-                        Kelola Turnamen
-                    </a>
-{{--
-                    <a href="{{ route('verifikasi.index') }}">
-                        Verifikasi Pendaftaran
-                    </a>
---}}
-                    <a href="{{ route('jadwal-pertandingan.index') }}">
-                        Jadwal Pertandingan
-                    </a>
+                <a href="{{ route('jadwal-pertandingan.index') }}" class="{{ request()->routeIs('jadwal-pertandingan.*') ? 'active' : '' }}">
+                    <i data-lucide="calendar" class="nav-icon"></i>
+                    <span>Jadwal Pertandingan</span>
+                </a>
 
-                    <a href="#">
-                        Hasil Pertandingan
-                    </a>
+                <a href="{{ route('hasil-pertandingan.index') }}" class="{{ request()->routeIs('hasil-pertandingan.*') ? 'active' : '' }}">
+                    <i data-lucide="flag" class="nav-icon"></i>
+                    <span>Hasil Pertandingan</span>
+                </a>
 
-                @else
+                <a href="{{ route('penetapan-juara.index') }}" class="{{ request()->routeIs('penetapan-juara.*') ? 'active' : '' }}">
+                    <i data-lucide="award" class="nav-icon"></i>
+                    <span>Penetapan Juara</span>
+                </a>
 
-                    <a href="{{ route('peserta.dashboard') }}">
-                         Dashboard
-                    </a>
+                <a href="{{ route('laporan.index') }}" class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                    <i data-lucide="file-bar-chart" class="nav-icon"></i>
+                    <span>Laporan Rekapitulasi</span>
+                </a>
+            @else
+                <a href="{{ route('peserta.dashboard') }}" class="{{ request()->routeIs('peserta.dashboard') ? 'active' : '' }}">
+                    <i data-lucide="layout-grid" class="nav-icon"></i>
+                    <span>Dashboard</span>
+                </a>
 
-                    <a href="#">
-                        Daftar Turnamen
-                    </a>
+                <a href="{{ route('kompetisi.index') }}" class="{{ request()->routeIs('kompetisi.*') ? 'active' : '' }}">
+                    <i data-lucide="trophy" class="nav-icon"></i>
+                    <span>Turnamen</span>
+                </a>
 
-                    <a href="#">
-                        Pendaftaran Saya
-                    </a>
+                <a href="{{ route('pendaftaran.index') }}" class="{{ request()->routeIs('pendaftaran.*') ? 'active' : '' }}">
+                    <i data-lucide="clipboard-list" class="nav-icon"></i>
+                    <span>Pendaftaran Saya</span>
+                </a>
 
-                    <a href="#">
-                        Jadwal Pertandingan
-                    </a>
+               <a href="{{ route('peserta.jadwal.index') }}" class="{{ request()->routeIs('peserta.jadwal.*') ? 'active' : '' }}">
+                    <i data-lucide="calendar" class="nav-icon"></i>
+                    <span>Jadwal Pertandingan</span>
+                </a>
 
-                    <a href="#">
-                        Hasil Pertandingan
-                    </a>
+                <a href="{{ route('peserta.hasil.index') }}" class="{{ request()->routeIs('peserta.hasil.*') ? 'active' : '' }}">
+                    <i data-lucide="flag" class="nav-icon"></i>
+                    <span>Hasil Pertandingan</span>
+                </a>
 
-                @endif
+                <a href="{{ route('peserta.games.index') }}" class="{{ request()->routeIs('peserta.games.*') ? 'active' : '' }}">
+                    <i data-lucide="gamepad-2" class="nav-icon"></i>
+                    <span>Daftar Game</span>
+                </a>
 
-            </nav>
+                <a href="{{ route('peserta.kategori.index') }}" class="{{ request()->routeIs('peserta.kategori.*') ? 'active' : '' }}">
+                    <i data-lucide="swords" class="nav-icon"></i>
+                    <span>Kategori Kompetisi</span>
+                </a>
+
+                <a href="{{ route('peserta.penetapan-juara.index') }}" class="{{ request()->routeIs('peserta.penetapan-juara.*') ? 'active' : '' }}">
+                    <i data-lucide="award" class="nav-icon"></i>
+                    <span>Penetapan Juara</span>
+                </a>
+
+            @endif
+        </nav>
 
             <div class="sidebar-bottom">
                 <form action="{{ route('logout') }}" method="POST">
@@ -444,5 +474,13 @@
 
 @endguest
 
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+    lucide.createIcons();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+@stack('scripts')
 </body>
 </html>

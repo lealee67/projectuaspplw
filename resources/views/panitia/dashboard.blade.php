@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Dashboard Panitia - ARCHAMP')
@@ -184,7 +183,7 @@
     <div class="dashboard-heading">
         <div>
             <h1>Dashboard</h1>
-                        <p>Kelola dan pantau penyelenggaraan turnamen ARCHAMP.</p>
+            <p>Kelola dan pantau penyelenggaraan turnamen ARCHAMP.</p>
         </div>
 
     </div>
@@ -192,7 +191,7 @@
     {{-- WELCOME BANNER --}}
     <section class="welcome-banner">
         <h2>
-            Halo, {{ optional(Auth::user())->nama ?? 'Panitia' }}! 👋
+            Halo, {{ optional(Auth::user())->nama ?? 'Panitia' }}!
         </h2>
 
         <p>
@@ -210,6 +209,9 @@
     <div class="dashboard-grid">
 
         <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="gamepad2"></i>
+            </div>
             <h3>Kelola Game</h3>
             <p>
                 Kelola informasi game yang digunakan
@@ -219,6 +221,9 @@
         </div>
 
         <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="swords"></i>
+            </div>
             <h3>Kategori Kompetisi</h3>
             <p>
                 Atur kategori, tipe peserta, dan
@@ -231,6 +236,9 @@
         </div>
 
         <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="trophy"></i>
+            </div>
             <h3>Kelola Turnamen</h3>
             <p>
                 Atur informasi dan pengelolaan
@@ -240,15 +248,21 @@
         </div>
 
         <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="list-checks"></i>
+            </div>
             <h3>Verifikasi Pendaftaran</h3>
             <p>
                 Periksa dan kelola pendaftaran
                 peserta yang mengikuti kompetisi.
             </p>
-            <a href="#" class="card-link">Lihat Pendaftaran →</a>
+            <a href="{{ route('verifikasi-pendaftaran.index') }}" class="card-link">Lihat Pendaftaran →</a>
         </div>
 
         <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="calendar"></i>
+            </div>
             <h3>Jadwal Pertandingan</h3>
             <p>
                 Atur jadwal dan informasi
@@ -258,6 +272,9 @@
         </div>
 
         <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="flag"></i>
+            </div>
             <h3>Hasil Pertandingan</h3>
             <p>
                 Kelola hasil pertandingan dan
@@ -266,7 +283,60 @@
             <a href="{{ route('hasil-pertandingan.index') }}" class="card-link">Kelola Hasil →</a>
         </div>
 
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="file-text"></i>
+            </div>
+            <h3>Laporan Rekapitulasi</h3>
+            <p>
+                Buat Laporan Rekapitulasi Hasil Pertandingan
+            </p>
+            <a href="{{ route('laporan.index') }}" class="card-link">Lihat Laporan →</a>
+        </div>
+
     </div>
+
+    {{-- QUICK ACCESS --}}
+    <section class="quick-access">
+
+        <h2 class="dashboard-section-title">
+            Akses Cepat
+        </h2>
+
+        <div class="quick-list">
+
+            <a href="{{ route('kategori-kompetisi.index') }}"
+               class="quick-item">
+                <span class="quick-icon">
+                    <i data-lucide="swords"></i>
+                </span>
+                <span>Kategori Kompetisi</span>
+            </a>
+
+            <a href="{{ route('turnamen.index') }}" class="quick-item">
+                <span class="quick-icon">
+                    <i data-lucide="trophy"></i>
+                </span>
+                <span>Jadwal Pertandingan</span>
+            </a>
+
+            <a href="{{ route('laporan.index') }}" class="quick-item">
+                <span class="quick-icon">
+                    <i data-lucide="file-bar-chart"></i>
+                </span>
+                <span>Hasil Pertandingan</span>
+            </a>
+
+            <a href="{{ route('games.index') }}" class="quick-item">
+                <span class="quick-icon">
+                    <i data-lucide="gamepad-2"></i>
+                </span>
+                <span>Kelola Game</span>
+            </a>
+
+        </div>
+
+    </section>
 
 </div>
 

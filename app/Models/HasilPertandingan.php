@@ -32,6 +32,7 @@ class HasilPertandingan extends Model
         return $this->belongsTo(Pendaftaran::class, 'pemenang_pendaftaran_id');
     }
 
+    // Panitia yang menginput hasil
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
