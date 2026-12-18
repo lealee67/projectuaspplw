@@ -51,13 +51,13 @@
         border: 1px solid #E8ECF2;
         border-radius: 15px;
         padding: 28px;
-        transition: 0.25s;
+        transition: 0.25s ease, box-shadow 0.25s ease;;
     }
 
     .game-card:hover {
-        transform:none;
+        transform: translateY(-6px) scale(1.03);
         border-color: #e8ecf2;
-        box-shadow: none;
+        box-shadow: 0 12px 28px rgba(23, 54, 93, 0.12);;
     }
 
     .game-card-top {

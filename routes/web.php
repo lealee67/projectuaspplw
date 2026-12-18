@@ -26,6 +26,13 @@ Route::get('/info/games', [GuestInfoController::class, 'games'])
 Route::get('/info/turnamen', [GuestInfoController::class, 'turnamen'])
 ->name('guest.turnamen');
 
+// guest jadwal dan hasil pertandingan
+Route::get('/info/jadwal-pertandingan', [JadwalPertandinganController::class, 'guestIndex'])
+    ->name('guest.jadwal');
+
+Route::get('/info/hasil-pertandingan', [HasilPertandinganController::class, 'guestIndex'])
+    ->name('guest.hasil');
+
 //login dan regis
 Auth::routes();
 

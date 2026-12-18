@@ -5,199 +5,241 @@
 
 @push('styles')
 <style>
-    .guest-info-page {
+    .hasil-wrapper {
         width: 100%;
     }
 
-    .guest-info-header {
+    .hasil-header {
         margin-bottom: 28px;
     }
 
-    .guest-info-header h2 {
+    .hasil-header h2 {
         color: #17365D;
         font-size: 28px;
         font-weight: 800;
         margin-bottom: 8px;
     }
 
-    .guest-info-header p {
+    .hasil-header p {
         color: #7B8798;
         font-size: 14px;
         margin: 0;
     }
 
-    .info-card {
+    .hasil-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .hasil-card {
         background: white;
         border: 1px solid #E8ECF2;
-        border-radius: 16px;
+        border-radius: 18px;
         padding: 24px;
-        overflow: hidden;
+        min-width: 0;
     }
 
-    .info-card-title {
-        color: #17365D;
-        font-size: 17px;
-        font-weight: 800;
-        margin-bottom: 20px;
+    .hasil-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
     }
 
-    .info-table-wrapper {
-        width: 100%;
-        overflow-x: auto;
-    }
-
-    .info-table {
-        width: 100%;
-        border-collapse: collapse;
-        min-width: 750px;
-    }
-
-    .info-table thead {
-        background: #F7F8FA;
-    }
-
-    .info-table th {
-        color: #7B8798;
-        font-size: 11px;
+    .game-badge, .status-badge {
+        padding: 8px 13px;
+        border-radius: 30px;
+        font-size: 12px;
         font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        padding: 15px 13px;
-        text-align: left;
-        border-bottom: 1px solid #E8ECF2;
-        white-space: nowrap;
     }
 
-    .info-table td {
-        padding: 17px 13px;
-        color: #253247;
-        font-size: 13px;
-        border-bottom: 1px solid #EEF1F5;
-        vertical-align: middle;
+    .game-badge {
+        background: #EEF3F7;
+        color: #17365D;
     }
 
-    .info-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .nomor {
-        color: #7B8798;
-        font-weight: 600;
+    .status-badge {
+        background: #E8F5EC;
+        color: #267343;
     }
 
     .nama-turnamen {
         color: #17365D;
-        font-weight: 700;
-    }
-
-    .nama-peserta {
-        font-weight: 600;
-    }
-
-    .skor {
-        color: #17365D;
+        font-size: 19px;
         font-weight: 800;
-        font-size: 15px;
-        white-space: nowrap;
+        margin-bottom: 6px;
+    }
+
+    .kategori {
+        color: #7B8798;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .pemenang-box {
+        background: #FFF9EB;
+        border: 1px solid #F2E3B5;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 16px;
+    }
+
+    .pemenang-label {
+        color: #B88620;
+        font-size: 12px;
+        font-weight: 800;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .pemenang-nama {
+        color: #17365D;
+        font-size: 17px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .skor-box {
+        background: #F8F9FB;
+        border: 1px solid #EEF1F5;
+        border-radius: 14px;
+        padding: 20px 14px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 8px;
         text-align: center;
+        min-height: 145px;
     }
 
-    .badge-pemenang {
-        display: inline-block;
-        background: #E8F5EC;
-        color: #267343;
-        padding: 6px 11px;
-        border-radius: 20px;
-        font-size: 11px;
+    .peserta-nama {
+        color: #17365D;
+        font-size: 14px;
         font-weight: 700;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
+        min-height: 36px;
     }
 
-    .empty-info {
-        text-align: center !important;
-        padding: 45px 20px !important;
-        color: #7B8798 !important;
+    .peserta-skor {
+        color: #17365D;
+        font-size: 29px;
+        font-weight: 800;
+        margin-top: 8px;
     }
 
-    @media (max-width: 768px) {
-        .guest-info-header h2 {
+    .vs {
+        color: #C2942C;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .empty-hasil {
+        grid-column: 1 / -1;
+        background: white;
+        border: 1px solid #E8ECF2;
+        border-radius: 16px;
+        padding: 45px 20px;
+        text-align: center;
+        color: #7B8798;
+    }
+
+    .hasil-pagination {
+        margin-top: 25px;
+    }
+
+    @media (max-width: 1100px) {
+        .hasil-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 650px) {
+        .hasil-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hasil-header h2 {
             font-size: 23px;
         }
 
-        .info-card {
-            padding: 17px;
+        .hasil-card {
+            padding: 18px;
         }
     }
 </style>
 @endpush
 
 @section('content')
-<div class="guest-info-page">
+<div class="hasil-wrapper">
 
-    <div class="guest-info-header">
+    <div class="hasil-header">
         <h2>Hasil Pertandingan</h2>
-        <p>Lihat hasil pertandingan dan pemenang dari turnamen ARCHAMP.</p>
+        <p>Lihat rekap skor akhir dan pemenang pertandingan turnamen ARCHAMP.</p>
     </div>
 
-    <div class="info-card">
+    <div class="hasil-grid">
+        @forelse($hasil as $item)
+            <div class="hasil-card">
 
-        <div class="info-card-title">
-            Daftar Hasil Pertandingan
-        </div>
+                <div class="hasil-card-top">
+                    <span class="game-badge">
+                        {{ $item->turnamen?->kategoriKompetisi?->game?->nama_game ?? 'Game' }}
+                    </span>
 
-        <div class="info-table-wrapper">
-            <table class="info-table">
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Turnamen</th>
-                        <th>Peserta 1</th>
-                        <th>Skor</th>
-                        <th>Peserta 2</th>
-                        <th>Pemenang</th>
-                    </tr>
-                </thead>
+                    <span class="status-badge">Selesai</span>
+                </div>
 
-                <tbody>
-                    @forelse($hasil as $item)
-                        <tr>
-                            <td class="nomor">{{ $loop->iteration }}</td>
+                <div class="nama-turnamen">
+                    {{ $item->turnamen?->nama_turnamen ?? '-' }}
+                </div>
 
-                            <td class="nama-turnamen">
-                                {{ $item->turnamen->nama_turnamen ?? '-' }}
-                            </td>
+                <div class="kategori">
+                    {{ $item->turnamen?->kategoriKompetisi?->nama_kategori ?? '-' }}
+                </div>
 
-                            <td class="nama-peserta">
-                                {{ $item->jadwalPertandingan?->peserta1?->nama_tim ?? '-' }}
-                            </td>
+                <div class="pemenang-box">
+                    <div class="pemenang-label">Pemenang</div>
+                    <div class="pemenang-nama">
+                        {{ $item->pemenang?->nama_tim ?? '-' }}
+                    </div>
+                </div>
 
-                            <td class="skor">
-                                {{ $item->skor_peserta_1 }}
-                                :
-                                {{ $item->skor_peserta_2 }}
-                            </td>
+                <div class="skor-box">
+                    <div>
+                        <div class="peserta-nama">
+                            {{ $item->jadwalPertandingan?->peserta1?->nama_tim ?? '-' }}
+                        </div>
+                        <div class="peserta-skor">
+                            {{ $item->skor_peserta_1 }}
+                        </div>
+                    </div>
 
-                            <td class="nama-peserta">
-                                {{ $item->jadwalPertandingan?->peserta2?->nama_tim ?? '-' }}
-                            </td>
+                    <div class="vs">VS</div>
 
-                            <td>
-                                <span class="badge-pemenang">
-                                    {{ $item->pemenang->nama_tim ?? '-' }}
-                                </span>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="empty-info">
-                                Belum ada hasil pertandingan yang tersedia.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                    <div>
+                        <div class="peserta-nama">
+                            {{ $item->jadwalPertandingan?->peserta2?->nama_tim ?? '-' }}
+                        </div>
+                        <div class="peserta-skor">
+                            {{ $item->skor_peserta_2 }}
+                        </div>
+                    </div>
+                </div>
 
+            </div>
+        @empty
+            <div class="empty-hasil">
+                Belum ada hasil pertandingan yang tersedia.
+            </div>
+        @endforelse
     </div>
+
+    <div class="hasil-pagination">
+        {{ $hasil->links() }}
+    </div>
+
 </div>
 @endsection

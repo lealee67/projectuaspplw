@@ -160,4 +160,15 @@ class JadwalPertandinganController extends Controller
 
         return view('peserta.jadwal.index', compact('schedules', 'tournaments'));
     }
+
+    public function guestIndex(Request $request)
+    {
+         $schedules = JadwalPertandingan::with([
+        'turnamen.kategoriKompetisi.game',
+        ])
+            ->latest()
+            ->paginate(9);
+
+    return view('guest.jadwal-pertandingan', compact('schedules'));
+    }
 }

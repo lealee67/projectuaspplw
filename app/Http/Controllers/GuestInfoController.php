@@ -21,8 +21,24 @@ class GuestInfoController extends Controller
     public function turnamen()
     {
         $turnamen = Turnamen::with('kategoriKompetisi.game')
+        ->withCount([
+            'pendaftaran as pendaftaran_count' => function ($query) {
+                $query->where(function ($q) {
+                    // Turnamen gratis: semua pendaftar dihitung
+                    $q->whereHas('turnamen', function ($t) {
+                        $t->where('biaya_pendaftaran', '<=', 0);
+                    })
+
+                    // Turnamen berbayar: hanya yang sudah lunas
+                    ->orWhereHas('pembayaran', function ($p) {
+                        $p->where('status', 'lunas');
+                    });
+                });
+            }
+        ])
         ->orderByDesc('id')
         ->get();
-        return view('guest.turnamen', compact('turnamen'));
+
+    return view('guest.turnamen', compact('turnamen'));
     }
 }

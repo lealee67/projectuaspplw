@@ -213,4 +213,18 @@ class HasilPertandinganController extends Controller
 
     return view('peserta.hasil-pertandingan.index', compact('results', 'tournaments'));
     }
+
+    public function guestIndex()
+    {
+        $hasil = HasilPertandingan::with([
+        'turnamen.kategoriKompetisi.game',
+        'jadwalPertandingan.peserta1',
+        'jadwalPertandingan.peserta2',
+        'pemenang',
+        ])
+            ->latest()
+            ->paginate(9);
+
+        return view('guest.hasil-pertandingan', compact('hasil'));
+    }
 }
