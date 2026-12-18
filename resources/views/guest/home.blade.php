@@ -1,4 +1,4 @@
-
+﻿
 @extends('layouts.app')
 
 @section('title', 'Beranda - ARCHAMP')
@@ -17,7 +17,7 @@
     .home-hero {
         background: linear-gradient(120deg, #17365D, #244C78);
         color: white;
-        padding: 85px 40px;
+        padding: 55px 40px 60px;
         border-radius: 18px;
         text-align: center;
         position: relative;
@@ -49,7 +49,7 @@
 
     .home-hero p {
         max-width: 680px;
-        margin: 0 auto 32px;
+        margin: 0 auto;
         font-size: 15px;
         line-height: 1.8;
         color: #E1E9F2;
@@ -131,11 +131,14 @@
     }
 
     .feature-card {
+        display: block;
         background: white;
         border: 1px solid #E8ECF2;
         border-radius: 14px;
         padding: 30px 25px;
         text-align: left;
+        text-decoration: none;
+        color: inherit;
         transition: 0.25s;
     }
 
@@ -153,9 +156,18 @@
         align-items: center;
         background: #FFF5DE;
         border-radius: 12px;
-        font-size: 23px;
         margin-bottom: 20px;
     }
+
+    .feature-icon svg {
+    width: 25px;
+    height: 25px;
+    stroke: #17365D;
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 
     .feature-card h3 {
         color: #17365D;
@@ -208,7 +220,7 @@
 
     @media (max-width: 768px) {
         .home-hero {
-            padding: 60px 22px;
+            padding: 45px 22px;
         }
 
         .home-hero p {
@@ -247,26 +259,15 @@
         </div>
 
         <h1>
-            Manage Your Tournament,<br>
-            <span>Win the Competition.</span>
+            Temukan Turnamenmu,<br>
+            <span>Raih Kemenangan.</span>
         </h1>
 
         <p>
-            ARCHAMP merupakan platform manajemen turnamen
-            e-sports yang membantu mengelola kompetisi,
-            kategori pertandingan, jadwal, hingga hasil
-            pertandingan dalam satu tempat.
+            ARCHAMP merupakan platform informasi turnamen e-sports
+    yang memudahkan kamu menemukan kompetisi, melihat jadwal
+    pertandingan, dan mengikuti hasil pertandingan dalam satu tempat.
         </p>
-
-        <div class="hero-actions">
-            <a href="#fitur" class="home-btn home-btn-primary">
-                Jelajahi Fitur &nbsp; →
-            </a>
-
-            <a href="#tentang" class="home-btn home-btn-secondary">
-                Tentang ARCHAMP
-            </a>
-        </div>
 
     </section>
 
@@ -275,59 +276,81 @@
     <section class="home-section" id="fitur">
 
         <div class="section-label">
-            FITUR ARCHAMP
+            JELAJAHI ARCHAMP
         </div>
 
-        <h2>Kelola Turnamen Lebih Mudah</h2>
+        <h2>Temukan Informasi Kompetisi</h2>
 
         <p class="section-description">
-            Semua kebutuhan pengelolaan kompetisi e-sports
-            dapat dilakukan secara lebih terstruktur melalui
-            satu platform.
+            Dapatkan informasi seputar turnamen e-sports,
+        jadwal pertandingan, dan hasil kompetisi dengan mudah.
         </p>
 
     </section>
 
-    <div class="feature-grid">
 
-        <div class="feature-card">
-            <div class="feature-icon">🏆</div>
+<div class="feature-grid">
 
-            <h3>Manajemen Kompetisi</h3>
-
-            <p>
-                Kelola kategori kompetisi dan informasi
-                turnamen agar penyelenggaraan pertandingan
-                menjadi lebih terorganisir.
-            </p>
+    {{-- KARTU TURNAMEN --}}
+    <a href="{{ route('guest.turnamen') }}" class="feature-card">
+        <div class="feature-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/>
+                <path d="M8 6H5v2a4 4 0 0 0 4 4"/>
+                <path d="M16 6h3v2a4 4 0 0 1-4 4"/>
+                <path d="M12 13v4"/>
+                <path d="M9 17h6"/>
+                <path d="M8 21h8"/>
+            </svg>
         </div>
 
-        <div class="feature-card">
-            <div class="feature-icon">📅</div>
+        <h3>Jelajahi Turnamen</h3>
+        <p>
+            Temukan berbagai turnamen e-sports dan informasi
+            kompetisi yang sedang atau akan berlangsung.
+        </p>
+    </a>
 
-            <h3>Jadwal Pertandingan</h3>
-
-            <p>
-                Atur dan pantau jadwal pertandingan
-                sehingga peserta dapat mengetahui
-                informasi waktu kompetisi.
-            </p>
+    {{-- KARTU JADWAL --}}
+    <a href="{{ route('guest.jadwal') }}" class="feature-card">
+        <div class="feature-icon">
+            <svg viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M16 3v4M8 3v4M3 10h18"/>
+                <path d="M8 14h2M14 14h2M8 17h2"/>
+            </svg>
         </div>
 
-        <div class="feature-card">
-            <div class="feature-icon">📊</div>
+        <h3>Jadwal Pertandingan</h3>
+        <p>
+            Lihat jadwal pertandingan agar kamu tidak
+            melewatkan keseruan setiap kompetisi.
+        </p>
+    </a>
 
-            <h3>Hasil Pertandingan</h3>
-
-            <p>
-                Informasikan hasil pertandingan agar
-                perkembangan kompetisi dapat dipantau
-                dengan lebih mudah.
-            </p>
+    {{-- KARTU HASIL --}}
+    <a href="{{ route('guest.hasil') }}" class="feature-card">
+        <div class="feature-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M4 19V5"/>
+                <path d="M4 19h17"/>
+                <rect x="7" y="11" width="3" height="5" rx="1"/>
+                <rect x="13" y="7" width="3" height="9" rx="1"/>
+                <rect x="19" y="3" width="3" height="13" rx="1"/>
+            </svg>
         </div>
 
-    </div>
+        <h3>Hasil Pertandingan</h3>
+        <p>
+            Ketahui hasil pertandingan dan pantau perkembangan
+            kompetisi dari setiap turnamen.
+        </p>
+    </a>
 
+</div>
+
+
+</div>
 
     {{-- ABOUT SECTION --}}
     <section class="about-section" id="tentang">
@@ -339,11 +362,11 @@
         <h2>Tentang ARCHAMP</h2>
 
         <p>
-            ARCHAMP hadir sebagai platform untuk mendukung
-            pengelolaan turnamen e-sports. Dengan sistem
-            pengelolaan yang terstruktur, ARCHAMP membantu
-            panitia dalam mengatur kompetisi dan memudahkan
-            peserta memperoleh informasi pertandingan.
+            ARCHAMP hadir sebagai platform informasi dan pengelolaan
+            turnamen e-sports. Melalui ARCHAMP, pengunjung dapat
+            menemukan informasi kompetisi, peserta dapat memantau
+            jadwal pertandingan, dan panitia dapat menyelenggarakan
+            turnamen dengan lebih terstruktur.
         </p>
 
     </section>
@@ -351,7 +374,7 @@
 
     {{-- FOOTER --}}
     <footer class="home-footer">
-        © {{ date('Y') }} ARCHAMP. All Rights Reserved.
+        ┬® {{ date('Y') }} ARCHAMP. All Rights Reserved.
     </footer>
 
 </div>
