@@ -358,6 +358,7 @@
                 </a>
 
                 <a href="{{ route('kategori-kompetisi.index') }}" class="{{ request()->routeIs('kategori-kompetisi.*') ? 'active' : '' }}">
+                    
                     <i data-lucide="swords" class="nav-icon"></i>
                     <span>Kategori Kompetisi</span>
                 </a>

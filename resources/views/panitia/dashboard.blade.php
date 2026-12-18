@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Dashboard Panitia - ARCHAMP')
@@ -29,15 +28,6 @@
     .dashboard-heading p {
         color: #7B8798;
         font-size: 13px;
-    }
-
-    .welcome-badge {
-        background: #FFF4D9;
-        color: #A87512;
-        padding: 10px 16px;
-        border-radius: 30px;
-        font-size: 12px;
-        font-weight: 700;
     }
 
     .welcome-banner {
@@ -193,23 +183,15 @@
     <div class="dashboard-heading">
         <div>
             <h1>Dashboard</h1>
-                        <p>Kelola dan pantau penyelenggaraan turnamen ARCHAMP.</p>
+            <p>Kelola dan pantau penyelenggaraan turnamen ARCHAMP.</p>
         </div>
 
-
-        <div class="welcome-badge">
-            ADMINISTRATOR
-        </div>
     </div>
 
     {{-- WELCOME BANNER --}}
     <section class="welcome-banner">
         <h2>
-<<<<<<< HEAD
-            Halo, {{ optional(Auth::user())->nama ?? 'Panitia' }}! 👋
-=======
             Halo, {{ optional(Auth::user())->nama ?? 'Panitia' }}!
->>>>>>> origin/fitur/anggota-3
         </h2>
 
         <p>
@@ -255,6 +237,18 @@
 
         <div class="dashboard-card">
             <div class="card-icon">
+                <i data-lucide="trophy"></i>
+            </div>
+            <h3>Kelola Turnamen</h3>
+            <p>
+                Atur informasi dan pengelolaan
+                turnamen e-sports.
+            </p>
+            <a href="{{ route('turnamen.index') }}" class="card-link">Kelola Turnamen →</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">
                 <i data-lucide="list-checks"></i>
             </div>
             <h3>Verifikasi Pendaftaran</h3>
@@ -267,18 +261,6 @@
 
         <div class="dashboard-card">
             <div class="card-icon">
-                <i data-lucide="trophy"></i>
-            </div>
-            <h3>Kelola Turnamen</h3>
-            <p>
-                Atur informasi dan pengelolaan
-                turnamen e-sports.
-            </p>
-            <a href="{{route('turnamen.index')}}" class="card-link">Kelola Turnamen →</a>
-        </div>
-
-        <div class="dashboard-card">
-            <div class="card-icon">
                 <i data-lucide="calendar"></i>
             </div>
             <h3>Jadwal Pertandingan</h3>
@@ -286,7 +268,7 @@
                 Atur jadwal dan informasi
                 pertandingan setiap turnamen.
             </p>
-            <a href="#" class="card-link">Kelola Jadwal →</a>
+            <a href="{{ route('jadwal-pertandingan.index') }}" class="card-link">Kelola Jadwal →</a>
         </div>
 
         <div class="dashboard-card">
@@ -298,7 +280,7 @@
                 Kelola hasil pertandingan dan
                 informasi perkembangan kompetisi.
             </p>
-            <a href="#" class="card-link">Kelola Hasil →</a>
+            <a href="{{ route('hasil-pertandingan.index') }}" class="card-link">Kelola Hasil →</a>
         </div>
 
         <div class="dashboard-card">
