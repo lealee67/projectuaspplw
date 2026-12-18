@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PendaftaranController;
+use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\KategoriKompetisiController;
 use App\Http\Controllers\JadwalPertandinganController;
@@ -33,7 +34,10 @@ Route::middleware(['auth', 'role:peserta'])->group(function () {
     Route::get('/dashboard/peserta', function () {
         return view('peserta.dashboard');
     })->name('peserta.dashboard');
-
+    Route::get('/pendaftaran/{pendaftaran}/pembayaran', [PembayaranController::class, 'create'])
+    ->name('pembayaran.create');
+    Route::post('/pendaftaran/{pendaftaran}/pembayaran', [PembayaranController::class, 'store'])
+    ->name('pembayaran.store');
     Route::get('/peserta/games', [GameController::class, 'pesertaIndex'])->name('peserta.games.index');
     Route::get('/peserta/kategori-kompetisi', [KategoriKompetisiController::class, 'pesertaIndex'])->name('peserta.kategori.index');
     Route::get('/peserta/jadwal-pertandingan', [JadwalPertandinganController::class, 'pesertaIndex'])

@@ -63,9 +63,9 @@
     /* RINGKASAN STATUS */
     .summary-strip {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 14px;
-        margin-bottom: 22px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 28px;
     }
 
     .summary-box {
@@ -87,6 +87,26 @@
     .summary-box strong {
         font-size: 20px;
         font-weight: 800;
+        color: var(--navy);
+    }
+
+    .summary-box {
+    cursor: pointer;
+    transition: 0.2s;
+    }
+
+    .summary-box:hover {
+        border-color: var(--gold);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 14px rgba(23, 54, 93, 0.08);
+    }
+
+    .summary-box.active {
+        border: 2px solid var(--gold);
+        background: #FFFBF0;
+    }
+
+    .summary-box.active strong {
         color: var(--navy);
     }
 
@@ -227,6 +247,44 @@
         background: #F4B942;
     }
 
+    .status-pembayaran {
+    background: #FFF5DE;
+    color: #A8750D;
+    }
+
+    .status-pembayaran::before {
+        background: #F4B942;
+    }
+
+    .status-lunas {
+        background: #E6F7ED;
+        color: #157347;
+    }
+
+    .status-lunas::before {
+        background: #198754;
+    }
+
+    .btn-bayar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: var(--navy);
+        color: white;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: 0.2s;
+    }
+
+    .btn-bayar:hover {
+        background: var(--navy-dark);
+        color: var(--gold);
+    }
+
     .date-text {
         font-size: 12px;
         font-weight: 600;
@@ -259,7 +317,7 @@
 
     @media (max-width: 768px) {
         .summary-strip {
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 </style>
@@ -286,27 +344,27 @@
         </div>
     @endif
 
-    @php
-        $statusCollection = method_exists($pendaftaran, 'getCollection') ? $pendaftaran->getCollection() : collect($pendaftaran);
-        $totalCount    = method_exists($pendaftaran, 'total') ? $pendaftaran->total() : $statusCollection->count();
-        $acceptedCount = $statusCollection->where('status', 'diterima')->count();
-        $pendingCount  = $statusCollection->whereNotIn('status', ['diterima', 'ditolak'])->count();
-    @endphp
-
     <div class="summary-strip">
-        <div class="summary-box">
-            <span>Total Pendaftaran</span>
-            <strong>{{ $totalCount }}</strong>
-        </div>
-        <div class="summary-box">
-            <span>Menunggu Verifikasi</span>
-            <strong style="color: #C18A1D;">{{ $pendingCount }}</strong>
-        </div>
-        <div class="summary-box">
-            <span>Diterima</span>
-            <strong style="color: #157347;">{{ $acceptedCount }}</strong>
-        </div>
+    <div class="summary-box {{ $filter === 'all' ? 'active' : '' }}" data-filter="all">
+        <span>Total Pendaftaran</span>
+        <strong>{{ $totalCount }}</strong>
     </div>
+
+    <div class="summary-box {{ $filter === 'menunggu' ? 'active' : '' }}" data-filter="menunggu">
+        <span>Menunggu Verifikasi</span>
+        <strong>{{ $pendingCount }}</strong>
+    </div>
+
+    <div class="summary-box {{ $filter === 'perlu-dibayar' ? 'active' : '' }}" data-filter="perlu-dibayar">
+        <span>Perlu Dibayar</span>
+        <strong>{{ $perluBayarCount }}</strong>
+    </div>
+
+    <div class="summary-box" data-filter="selesai">
+        <span>Selesai</span>
+        <strong>{{ $selesaiCount }}</strong>
+    </div>
+</div>
 
     <div class="reg-card">
         <div class="table-responsive">
@@ -320,23 +378,44 @@
                         <th>Anggota</th>
                         <th>Status</th>
                         <th>Tanggal Daftar</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($pendaftaran as $p)
                         @php
                             $statusKey = strtolower((string) $p->status);
-                            $statusClass = match ($statusKey) {
-                                'diterima' => 'status-diterima',
-                                'ditolak'  => 'status-ditolak',
-                                default    => 'status-menunggu',
-                            };
+                            $biayaPendaftaran = (float) ($p->turnamen->biaya_pendaftaran ?? 0);
+
+                            $perluBayar = $statusKey === 'diterima' && $biayaPendaftaran > 0;
+                            $sudahBayar = $p->pembayaran !== null;
+
+                            if ($perluBayar && $sudahBayar) {
+                                $statusLabel = 'Lunas';
+                                $statusClass = 'status-lunas';
+                            } elseif ($perluBayar) {
+                                $statusLabel = 'Menunggu Pembayaran';
+                                $statusClass = 'status-pembayaran';
+                            } else {
+                                $statusLabel = ucfirst($p->status);
+                                $statusClass = match ($statusKey) {
+                                    'diterima' => 'status-diterima',
+                                    'ditolak'  => 'status-ditolak',
+                                    default    => 'status-menunggu',
+                                };
+                            }
+
                             $members = $p->detailPendaftaran->pluck('nama_anggota')->filter();
+
                             $rowNumber = method_exists($pendaftaran, 'firstItem')
                                 ? $pendaftaran->firstItem() + $loop->index
                                 : $loop->iteration;
                         @endphp
-                        <tr>
+                        <tr data-filter="{{ $statusKey === 'menunggu' ? 'menunggu' : (
+                            $statusKey === 'diterima' && $biayaPendaftaran > 0 && !$sudahBayar
+                                ? 'perlu-dibayar'
+                                : ($statusKey === 'diterima' ? 'selesai' : 'ditolak')
+                            ) }}">
                             <td class="text-center fw-bold text-muted">{{ $rowNumber }}</td>
                             <td>
                                 <div class="tournament-name">{{ $p->turnamen->nama_turnamen ?? '-' }}</div>
@@ -360,17 +439,33 @@
                             </td>
                             <td>
                                 <span class="status-badge {{ $statusClass }}">
-                                    {{ ucfirst($p->status) }}
+                                    {{ $statusLabel }}
                                 </span>
                             </td>
                             <td>
                                 <span class="date-text">{{ $p->created_at->format('d M Y') }}</span>
                                 <span class="time-text">{{ $p->created_at->format('H:i') }} WIB</span>
                             </td>
+                            <td>
+                                @if ($perluBayar && !$sudahBayar)
+                                    <a href="{{ route('pembayaran.create', $p->id) }}"
+                                    class="btn-bayar">
+                                        <i data-lucide="wallet" style="width: 14px; height: 14px;"></i>
+                                        Bayar Sekarang
+                                    </a>
+                                @elseif ($perluBayar && $sudahBayar)
+                                    <span class="text-success fw-semibold" style="font-size: 11px;">
+                                        <i data-lucide="check-circle" style="width: 14px; height: 14px; vertical-align: middle;"></i>
+                                        Selesai
+                                    </span>
+                                @else
+                                    <span class="text-muted">-</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7">
+                            <td colspan="8">
                                 <div class="empty-box">
                                     <p>Kamu belum mendaftar di turnamen mana pun.</p>
                                     <a href="{{ route('pendaftaran.create') }}" class="btn-archamp-primary">
@@ -392,3 +487,18 @@
     @endif
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const cards = document.querySelectorAll('.summary-box');
+
+    cards.forEach(card => {
+        card.addEventListener('click', function () {
+            const filter = this.dataset.filter;
+            window.location.href = `?filter=${filter}`;
+        });
+    });
+});
+</script>
+@endpush

@@ -15,8 +15,17 @@ class TurnamenController extends Controller
     public function index(): View
     {
         $turnamen = Turnamen::with('kategoriKompetisi.game')
-            ->withCount('pendaftaran')
-            ->orderByDesc('id')
+            ->withCount(['pendaftaran' => function ($query) {
+                $query->where('status', 'diterima')
+                    ->where(function ($q) {
+                        $q->whereHas('turnamen', function ($t) {
+                            $t->where('biaya_pendaftaran', '<=', 0);
+                        })->orWhereHas('pembayaran', function ($p) {
+                            $p->where('status', 'lunas');
+                        });
+                    });
+            }])
+            ->orderByDesc('id') 
             ->paginate(10);
 
         return view('turnamen.index', compact('turnamen'));

@@ -29,4 +29,10 @@ class Pendaftaran extends Model
     {
         return $this->hasMany(DetailPendaftaran::class);
     }
+
+    public function pembayaran()
+    {
+    return $this->hasOne(Pembayaran::class);
+    }
+    
 }

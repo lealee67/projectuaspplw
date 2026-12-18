@@ -108,11 +108,62 @@ class PendaftaranController extends Controller
 
     public function index()
     {
-        $pendaftaran = Pendaftaran::with(['turnamen.kategoriKompetisi.game', 'detailPendaftaran'])
-            ->where('user_id', Auth::id())
-            ->latest()
-            ->paginate(10);
+        $query = Pendaftaran::with([
+        'turnamen.kategoriKompetisi.game',
+        'detailPendaftaran',
+        'pembayaran'
+        ])->where('user_id', Auth::id());
 
-        return view('pendaftaran.index', compact('pendaftaran'));
+    $semuaPendaftaran = (clone $query)->get();
+
+    $totalCount = $semuaPendaftaran->count();
+
+    $pendingCount = $semuaPendaftaran
+        ->where('status', 'menunggu')
+        ->count();
+
+    $perluBayarCount = $semuaPendaftaran->filter(function ($p) {
+        return $p->status === 'diterima'
+            && $p->turnamen->biaya_pendaftaran > 0
+            && !$p->pembayaran;
+    })->count();
+
+    $selesaiCount = $semuaPendaftaran->filter(function ($p) {
+        return $p->status === 'diterima'
+            && (
+                $p->turnamen->biaya_pendaftaran <= 0
+                || $p->pembayaran
+            );
+    })->count();
+
+    $filter = request('filter', 'all');
+
+        if ($filter === 'menunggu') {
+            $query->where('status', 'menunggu');
+        } elseif ($filter === 'perlu-dibayar') {
+            $query->where('status', 'diterima')
+                ->whereHas('turnamen', function ($q) {
+                    $q->where('biaya_pendaftaran', '>', 0);
+                })
+                ->whereDoesntHave('pembayaran');
+        } elseif ($filter === 'selesai') {
+            $query->where('status', 'diterima')
+                ->where(function ($q) {
+                    $q->whereHas('turnamen', function ($subQuery) {
+                        $subQuery->where('biaya_pendaftaran', '<=', 0);
+                    })->orWhereHas('pembayaran');
+                });
+        }
+
+    $pendaftaran = $query->latest()->paginate(10)->withQueryString();
+
+    return view('pendaftaran.index', compact(
+        'pendaftaran',
+        'totalCount',
+        'pendingCount',
+        'perluBayarCount',
+        'selesaiCount',
+        'filter'
+    ));
     }
 }
