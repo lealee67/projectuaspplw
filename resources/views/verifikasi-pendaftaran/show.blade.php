@@ -137,7 +137,7 @@
         <div>
             <h2 class="archamp-title mb-1">Detail Pendaftaran</h2>
             <p class="text-muted mb-0" style="font-size: 0.95rem;">
-                Informasi lengkap pendaftaran tim, daftar anggota, dan aksi verifikasi peserta.
+                Informasi lengkap pendaftaran peserta, data anggota, dan aksi verifikasi.
             </p>
         </div>
 
@@ -181,9 +181,11 @@
                     <th>Status</th>
                     <td>:
                         @if ($pendaftaran->status == 'menunggu')
-                            <span class="badge-soft badge-soft-warning">Menunggu</span>
-                        @elseif ($pendaftaran->status == 'diterima')
-                            <span class="badge-soft badge-soft-success">Diterima</span>
+                            <span class="badge-soft badge-soft-warning">Menunggu Verifikasi</span>
+                        @elseif ($pendaftaran->status == 'menunggu pembayaran')
+                            <span class="badge-soft badge-soft-warning">Menunggu Pembayaran</span>
+                        @elseif ($pendaftaran->status == 'terdaftar')
+                            <span class="badge-soft badge-soft-success">Terdaftar</span>
                         @elseif ($pendaftaran->status == 'ditolak')
                             <span class="badge-soft badge-soft-danger">Ditolak</span>
                         @else
@@ -201,12 +203,12 @@
         </div>
     </div>
 
-    {{-- Data Anggota --}}
+    {{-- Data Peserta --}}
     <div class="archamp-card shadow-sm mb-4">
         <div class="archamp-card-header d-flex justify-content-between align-items-center">
-            <span>Data Anggota</span>
+            <span>Data Peserta</span>
             <span class="badge-soft badge-soft-neutral">
-                {{ $pendaftaran->detailPendaftaran->count() }} Anggota
+                {{ $pendaftaran->detailPendaftaran->count() }} Peserta
             </span>
         </div>
 
@@ -215,7 +217,7 @@
                 <thead>
                     <tr>
                         <th style="width: 60px;">No</th>
-                        <th>Nama Anggota</th>
+                        <th>Nama Peserta</th>
                         <th>Identitas</th>
                         <th>Posisi</th>
                     </tr>
@@ -232,7 +234,7 @@
                     @empty
                         <tr>
                             <td colspan="4" class="text-center text-muted py-5">
-                                Belum ada data anggota.
+                                Belum ada data peserta.
                             </td>
                         </tr>
                     @endforelse
@@ -250,20 +252,20 @@
 
             <div class="card-body p-4">
                 <p class="text-muted mb-3" style="font-size: 0.925rem;">
-                    Apakah pendaftaran ini akan diterima atau ditolak?
+                    Silakan verifikasi pendaftaran ini dengan menyetujui atau menolak pengajuan peserta.
                 </p>
 
                 <div class="d-flex flex-wrap gap-2">
-                    {{-- Terima pendaftaran --}}
+                    {{-- Setujui pendaftaran --}}
                     <form action="{{ route('verifikasi-pendaftaran.update-status', $pendaftaran->id) }}"
                           method="POST"
-                          onsubmit="return confirm('Terima pendaftaran ini?')">
+                          onsubmit="return confirm('Setujui pendaftaran ini?')">
                         @csrf
                         @method('PATCH')
-                        <input type="hidden" name="status" value="diterima">
+                        <input type="hidden" name="status" value="terdaftar">
 
                         <button type="submit" class="btn btn-soft-accept">
-                            Terima Pendaftaran
+                            Setujui Pendaftaran
                         </button>
                     </form>
 

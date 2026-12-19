@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Pendaftaran;
 use App\Models\Pembayaran;
+use App\Models\Turnamen;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 
 class PembayaranController extends Controller
@@ -16,8 +19,8 @@ class PembayaranController extends Controller
             ->where('user_id', Auth::id())
             ->findOrFail($pendaftaran);
 
-        if ($pendaftaran->status !== 'diterima') {
-            abort(403, 'Pendaftaran belum diterima.');
+        if ($pendaftaran->status !== 'menunggu pembayaran') {
+            abort(403, 'Pendaftaran belum memasuki tahap pembayaran.');
         }
 
         if ($pendaftaran->turnamen->biaya_pendaftaran <= 0) {
@@ -34,38 +37,63 @@ class PembayaranController extends Controller
 
     public function store(Request $request, $pendaftaran)
     {
-         $validated = $request->validate([
-        'bukti_pembayaran' => 'required|image|mimes:jpg,jpeg,png|max:2048',
-    ]);
+        $request->validate([
+            'bukti_pembayaran' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+        ]);
 
-    $pendaftaran = Pendaftaran::with('turnamen')
-        ->where('user_id', Auth::id())
-        ->findOrFail($pendaftaran);
+        $pendaftaran = Pendaftaran::where('user_id', Auth::id())
+            ->findOrFail($pendaftaran);
 
-    if ($pendaftaran->status !== 'diterima') {
-        abort(403, 'Pendaftaran belum diterima.');
-    }
+        DB::transaction(function () use ($pendaftaran, $request) {
 
-    if ($pendaftaran->turnamen->biaya_pendaftaran <= 0) {
-        abort(403, 'Turnamen ini tidak memerlukan pembayaran.');
-    }
+            $dataPendaftaran = Pendaftaran::where('id', $pendaftaran->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-    if ($pendaftaran->pembayaran()->exists()) {
+                if ($dataPendaftaran->status !== 'menunggu pembayaran') {
+                    abort(403, 'Pendaftaran belum memasuki tahap pembayaran.');
+                }
+
+                if ($dataPendaftaran->pembayaran()->exists()) {
+                abort(403, 'Pembayaran sudah pernah dilakukan.');
+                }
+
+            $turnamen = Turnamen::where('id', $dataPendaftaran->turnamen_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($turnamen->biaya_pendaftaran <= 0) {
+                abort(403, 'Turnamen ini tidak memerlukan pembayaran.');
+            }
+
+            //  cek kuota sebelum pembayaran disimpan
+            $jumlahPendaftar = $turnamen->pendaftaran()
+                ->where('status', 'terdaftar')
+                ->count();
+
+            if ($jumlahPendaftar >= $turnamen->kuota_peserta) {
+                throw ValidationException::withMessages([
+                    'bukti_pembayaran' => 'Maaf, kuota turnamen sudah penuh. Pembayaran tidak dapat diproses.',
+                ]);
+            }
+
+            // simpan bukti pembayaran
+            $path = $request->file('bukti_pembayaran')
+                ->store('bukti-pembayaran', 'public');
+
+            Pembayaran::create([
+                'pendaftaran_id' => $dataPendaftaran->id,
+                'jumlah_bayar' => $turnamen->biaya_pendaftaran,
+                'bukti_pembayaran' => $path,
+                'status' => 'lunas',
+            ]);
+
+            $dataPendaftaran->update([
+                'status' => 'terdaftar',
+            ]);
+        });
+
         return redirect()->route('pendaftaran.index')
-            ->with('success', 'Pembayaran sudah pernah dilakukan.');
-    }
-
-    $path = $request->file('bukti_pembayaran')
-        ->store('bukti-pembayaran', 'public');
-
-    Pembayaran::create([
-        'pendaftaran_id' => $pendaftaran->id,
-        'jumlah_bayar' => $pendaftaran->turnamen->biaya_pendaftaran,
-        'bukti_pembayaran' => $path,
-        'status' => 'lunas',
-    ]);
-
-    return redirect()->route('pendaftaran.index')
-        ->with('success', 'Pembayaran berhasil dikirim!');
+            ->with('success', 'Pembayaran berhasil dikirim!');
     }
 }

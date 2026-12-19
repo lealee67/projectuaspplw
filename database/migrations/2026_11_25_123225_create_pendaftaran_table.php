@@ -13,9 +13,9 @@ return new class extends Migration
 
             $table->foreignId('turnamen_id')->constrained('turnamen');
             $table->foreignId('user_id')->constrained('users');
-            
+
             $table->string('nama_tim', 100)->nullable();
-            $table->string('status', 20)->default('menunggu');
+            $table->string('status', 30)->default('menunggu');
             $table->timestamps();
         });
     }

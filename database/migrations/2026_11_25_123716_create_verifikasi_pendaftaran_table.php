@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignId('turnamen_id')->constrained('turnamen');
             $table->foreignId('user_id')->constrained('users');
 
-            $table->string('keputusan', 20);
+            $table->string('keputusan', 30);
             $table->text('catatan')->nullable();
             $table->timestamps();
         });

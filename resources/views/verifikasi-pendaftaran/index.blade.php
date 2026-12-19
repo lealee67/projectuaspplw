@@ -81,7 +81,7 @@
     <div class="mb-4">
         <h2 class="archamp-title mb-1">Verifikasi Pendaftaran</h2>
         <p class="text-muted mb-0" style="font-size: 0.95rem;">
-            Daftar pendaftaran peserta turnamen. Klik detail untuk meninjau anggota tim dan memperbarui status verifikasi.
+            Daftar pendaftaran peserta turnamen. Klik detail untuk meninjau data peserta dan memperbarui status verifikasi.
         </p>
     </div>
 
@@ -99,10 +99,10 @@
                 <thead>
                     <tr>
                         <th style="width: 60px;">No</th>
-                        <th>Nama Tim</th>
+                        <th>Tim/Peserta</th>
                         <th>Turnamen</th>
                         <th>Pendaftar</th>
-                        <th class="text-center">Anggota</th>
+                        <th class="text-center">Jumlah Peserta</th>
                         <th>Tgl Daftar</th>
                         <th>Status</th>
                         <th class="text-end" style="width: 120px;">Aksi</th>
@@ -113,7 +113,9 @@
                     @forelse ($pendaftaran as $p)
                         <tr>
                             <td class="text-muted">{{ $loop->iteration }}</td>
-                            <td class="fw-bold text-dark">{{ $p->nama_tim ?? '-' }}</td>
+                            <td class="fw-bold text-dark">
+                            {{ $p->nama_tim ?? $p->detailPendaftaran->first()?->nama_anggota ?? '-' }}
+                            </td>
                             <td>{{ $p->turnamen->nama_turnamen ?? '-' }}</td>
                             <td>{{ $p->user->nama ?? '-' }}</td>
                             <td class="text-center">{{ $p->detailPendaftaran->count() }}</td>
@@ -121,9 +123,11 @@
 
                             <td>
                                 @if ($p->status == 'menunggu')
-                                    <span class="badge-soft badge-soft-warning">Menunggu</span>
-                                @elseif ($p->status == 'diterima')
-                                    <span class="badge-soft badge-soft-success">Diterima</span>
+                                    <span class="badge-soft badge-soft-warning">Menunggu Verifikasi</span>
+                                @elseif ($p->status == 'menunggu pembayaran')
+                                     <span class="badge-soft badge-soft-warning">Menunggu Pembayaran</span>
+                                @elseif ($p->status == 'terdaftar')
+                                    <span class="badge-soft badge-soft-success">Terdaftar</span>
                                 @elseif ($p->status == 'ditolak')
                                     <span class="badge-soft badge-soft-danger">Ditolak</span>
                                 @else

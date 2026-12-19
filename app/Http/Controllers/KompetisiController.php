@@ -17,8 +17,8 @@ class KompetisiController extends Controller
     // Tab yang tersedia; default "berlangsung"
     private const TAB = ['berlangsung', 'dibuka', 'selesai'];
 
-    // Sesuaikan dengan nilai status buatan Anggota 1 dan 2
-    private const STATUS_DITERIMA = 'diterima';
+    // Penyesuaian dengan nilai status dari Anggota 1 dan 2
+    private const STATUS_TERDAFTAR = 'terdaftar';
 
     public function index(Request $request): View
     {
@@ -28,9 +28,17 @@ class KompetisiController extends Controller
 
         $turnamen = Turnamen::with('kategoriKompetisi.game')
             ->withCount([
-                'pendaftaran as peserta_diterima_count' => fn ($q) => $q->where('status', self::STATUS_DITERIMA),
+                'pendaftaran as peserta_terdaftar_count' => function ($q) {
+                    $q->where('status', self::STATUS_TERDAFTAR)
+                    ->where(function ($query) {
+                        $query->whereHas('turnamen', function ($t) {
+                            $t->where('biaya_pendaftaran', '<=', 0);
+                        })->orWhereHas('pembayaran', function ($p) {
+                            $p->where('status', 'lunas');
+                        });
+                    });
+                },
             ])
-            ->where('status', $status)
             ->orderBy('tanggal_mulai')
             ->paginate(9)
             ->withQueryString();
@@ -86,7 +94,19 @@ class KompetisiController extends Controller
 
         $jumlahPeserta = DB::table('pendaftaran')
             ->where('turnamen_id', $turnamen->id)
-            ->where('status', self::STATUS_DITERIMA)
+            ->where('status', self::STATUS_TERDAFTAR)
+            ->where(function ($query) use ($turnamen) {
+                if ($turnamen->biaya_pendaftaran <= 0) {
+                    $query->whereRaw('1 = 1');
+                } else {
+                    $query->whereExists(function ($subquery) {
+                        $subquery->select(DB::raw(1))
+                            ->from('pembayaran')
+                            ->whereColumn('pembayaran.pendaftaran_id', 'pendaftaran.id')
+                            ->where('pembayaran.status', 'lunas');
+                    });
+                }
+            })
             ->count();
 
         return view('kompetisi.show', compact('turnamen', 'pendaftaranSaya', 'jadwal', 'juara', 'jumlahPeserta'));

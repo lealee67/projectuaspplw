@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Pendaftaran;
 use App\Models\VerifikasiPendaftaran;
+use App\Models\Turnamen;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -27,7 +28,7 @@ class VerifikasiPendaftaranController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $validated = $request->validate([
-            'status' => 'required|in:diterima,ditolak',
+            'status' => 'required|in:terdaftar,menunggu pembayaran,ditolak',
             'alasan_penolakan' => 'required_if:status,ditolak|nullable|string|max:500',
         ], [
             'alasan_penolakan.required_if' => 'Alasan penolakan wajib diisi.',
@@ -40,14 +41,33 @@ class VerifikasiPendaftaranController extends Controller
                 ->firstOrFail();
 
             if ($pendaftaran->status !== 'menunggu') {
-                throw new \Exception('Pendaftaran ini sudah diverifikasi sebelumnya.');
+                abort(403, 'Pendaftaran ini sudah diverifikasi sebelumnya.');
             }
 
-        $pendaftaran->status = $validated['status'];
+            $turnamen = Turnamen::where('id', $pendaftaran->turnamen_id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
             if ($validated['status'] === 'ditolak') {
+                $pendaftaran->status = 'ditolak';
                 $pendaftaran->alasan_penolakan = $validated['alasan_penolakan'];
             } else {
+                if ($turnamen->biaya_pendaftaran <= 0) {
+                    $jumlahPendaftar = $turnamen->pendaftaran()
+                        ->where('status', 'terdaftar')
+                        ->count();
+
+                    if ($jumlahPendaftar >= $turnamen->kuota_peserta) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'status' => 'Kuota turnamen sudah penuh. Pendaftaran tidak dapat disetujui.',
+                        ]);
+                    }
+
+                    $pendaftaran->status = 'terdaftar';
+                } else {
+                    $pendaftaran->status = 'menunggu pembayaran';
+                }
+
                 $pendaftaran->alasan_penolakan = null;
             }
 
@@ -57,13 +77,14 @@ class VerifikasiPendaftaranController extends Controller
                 'pendaftaran_id' => $pendaftaran->id,
                 'turnamen_id' => $pendaftaran->turnamen_id,
                 'user_id' => Auth::id(),
-                'keputusan' => $validated['status'],
+                'keputusan' => $pendaftaran->status,
                 'catatan' => $validated['status'] === 'ditolak'
                     ? $validated['alasan_penolakan']
                     : null,
             ]);
         });
 
-        return redirect()->route('verifikasi-pendaftaran.index')->with('success', 'Status pendaftaran berhasil diperbarui.');
+        return redirect()->route('verifikasi-pendaftaran.index')
+            ->with('success', 'Status pendaftaran berhasil diperbarui.');
     }
 }
