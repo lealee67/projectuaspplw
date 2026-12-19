@@ -237,18 +237,6 @@
 
         <div class="dashboard-card">
             <div class="card-icon">
-                <i data-lucide="trophy"></i>
-            </div>
-            <h3>Kelola Turnamen</h3>
-            <p>
-                Atur informasi dan pengelolaan
-                turnamen e-sports.
-            </p>
-            <a href="{{ route('turnamen.index') }}" class="card-link">Kelola Turnamen →</a>
-        </div>
-
-        <div class="dashboard-card">
-            <div class="card-icon">
                 <i data-lucide="list-checks"></i>
             </div>
             <h3>Verifikasi Pendaftaran</h3>
@@ -257,6 +245,18 @@
                 peserta yang mengikuti kompetisi.
             </p>
             <a href="{{ route('verifikasi-pendaftaran.index') }}" class="card-link">Lihat Pendaftaran →</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="trophy"></i>
+            </div>
+            <h3>Kelola Turnamen</h3>
+            <p>
+                Atur informasi dan pengelolaan
+                turnamen e-sports.
+            </p>
+            <a href="{{ route('turnamen.index') }}" class="card-link">Kelola Turnamen →</a>
         </div>
 
         <div class="dashboard-card">
@@ -281,6 +281,18 @@
                 informasi perkembangan kompetisi.
             </p>
             <a href="{{ route('hasil-pertandingan.index') }}" class="card-link">Kelola Hasil →</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="award"></i>
+            </div>
+            <h3>Penetapan Juara</h3>
+            <p>
+                Tetapkan pemenang dan peringkat
+                dari turnamen yang telah selesai.
+            </p>
+            <a href="{{ route('penetapan-juara.index') }}" class="card-link">Tetapkan Juara →</a>
         </div>
 
         <div class="dashboard-card">

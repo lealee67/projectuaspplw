@@ -277,11 +277,7 @@
         <br>
         <div class="hero-actions">
             <a href="{{ route('turnamen.index') }}" class="home-btn home-btn-primary">
-                Lihat Turnamen &nbsp; →
-            </a>
-
-            <a href="{{ route('games.index') }}" class="home-btn home-btn-secondary">
-                Daftar Game
+                Daftar Turnamen Sekarang! &nbsp; →
             </a>
         </div>
 
