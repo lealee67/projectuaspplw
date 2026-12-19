@@ -237,6 +237,8 @@
             min-height: calc(100vh - 76px);
         }
 
+
+
         /* RESPONSIVE */
 
         @media (max-width: 768px) {
@@ -316,9 +318,9 @@
 
         <div class="guest-menu">
             <a href="/">Beranda</a>
-            <a href="{{ route('guest.games') }}">Games</a>
             <a href="/#fitur">Fitur</a>
             <a href="/#tentang">Tentang</a>
+            <a href="{{ route('guest.games') }}">Games</a>
 
 
             @if (Route::has('login'))
@@ -430,7 +432,7 @@
 
                 <a href="{{ route('peserta.penetapan-juara.index') }}" class="{{ request()->routeIs('peserta.penetapan-juara.*') ? 'active' : '' }}">
                     <i data-lucide="award" class="nav-icon"></i>
-                    <span>Penetapan Juara</span>
+                    <span>Daftar Juara</span>
                 </a>
 
             @endif
