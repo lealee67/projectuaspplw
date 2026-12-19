@@ -71,7 +71,7 @@
         @if ($rounds->isEmpty())
             <div class="alert alert-info">
                 @if ($jumlahDiterima < 2)
-                    Belum bisa menyusun bracket. Dibutuhkan minimal 2 peserta berstatus <strong>diterima</strong>
+                    Belum bisa menyusun bracket. Dibutuhkan minimal 2 peserta berstatus <strong>terdaftar</strong>
                     (verifikasi pendaftaran terlebih dahulu).
                 @else
                     Jadwal belum disusun. Klik <strong>Susun bracket otomatis</strong> untuk membuat pertandingan

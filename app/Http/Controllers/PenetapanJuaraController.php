@@ -16,7 +16,7 @@ use Illuminate\View\View;
 class PenetapanJuaraController extends Controller
 {
     // Sesuaikan dengan nilai status buatan Anggota 1 (T2) dan Anggota 2 (T3/T4)
-    private const STATUS_DITERIMA = 'diterima';
+    private const STATUS_TERDAFTAR = 'terdaftar';
     private const STATUS_JADWAL_SELESAI = 'selesai';
 
     /** Daftar turnamen beserta kesiapan penetapan juara */
@@ -117,12 +117,24 @@ class PenetapanJuaraController extends Controller
             && ! $turnamen->jadwalPertandingan()->where('status', '!=', self::STATUS_JADWAL_SELESAI)->exists();
     }
 
-    /** Rekap peserta diterima: jumlah main, menang, kalah (Query Builder) */
+    /** Rekap peserta terdaftar: jumlah main, menang, kalah (Query Builder) */
     private function rekap(Turnamen $turnamen): Collection
     {
         return DB::table('pendaftaran as p')
             ->where('p.turnamen_id', $turnamen->id)
-            ->where('p.status', self::STATUS_DITERIMA)
+            ->where('p.status', self::STATUS_TERDAFTAR)
+            ->where(function ($query) use ($turnamen) {
+                if ($turnamen->biaya_pendaftaran <= 0) {
+                    $query->whereRaw('1 = 1');
+                } else {
+                    $query->whereExists(function ($subquery) {
+                        $subquery->select(DB::raw(1))
+                            ->from('pembayaran as py')
+                            ->whereColumn('py.pendaftaran_id', 'p.id')
+                            ->where('py.status', 'lunas');
+                    });
+                }
+            })
             ->selectRaw("
                 p.id,
                 COALESCE(p.nama_tim, (
@@ -131,11 +143,11 @@ class PenetapanJuaraController extends Controller
                 )) AS nama_peserta,
                 (SELECT COUNT(*) FROM jadwal_pertandingan j
                     WHERE j.turnamen_id = p.turnamen_id
-                      AND j.status = ?
-                      AND (j.peserta_1_id = p.id OR j.peserta_2_id = p.id)) AS main,
+                    AND j.status = ?
+                    AND (j.peserta_1_id = p.id OR j.peserta_2_id = p.id)) AS main,
                 (SELECT COUNT(*) FROM hasil_pertandingan h
                     WHERE h.turnamen_id = p.turnamen_id
-                      AND h.pemenang_pendaftaran_id = p.id) AS menang
+                    AND h.pemenang_pendaftaran_id = p.id) AS menang
             ", [self::STATUS_JADWAL_SELESAI])
             ->orderByDesc('menang')
             ->orderBy('nama_peserta')

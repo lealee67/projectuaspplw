@@ -13,7 +13,7 @@ use Illuminate\View\View;
 class LaporanController extends Controller
 {
     // Sesuaikan dengan nilai status buatan Anggota 1
-    private const STATUS_DITERIMA = 'diterima';
+    private const STATUS_TERDAFTAR = 'terdaftar';
     private const STATUS_DITOLAK = 'ditolak';
 
     public function index(Request $request): View
@@ -45,7 +45,19 @@ class LaporanController extends Controller
                 'k.nama_kategori',
                 't.kuota_peserta',
                 DB::raw('COUNT(p.id) AS total_pendaftar'),
-                DB::raw("SUM(CASE WHEN p.status = '" . self::STATUS_DITERIMA . "' THEN 1 ELSE 0 END) AS diterima"),
+                DB::raw("SUM(CASE WHEN p.status = '" . self::STATUS_TERDAFTAR . "' AND (
+                t.biaya_pendaftaran <= 0
+                OR EXISTS (
+                    SELECT 1
+                    FROM pembayaran py
+                    WHERE py.pendaftaran_id = p.id
+                    AND py.status = 'lunas'
+                )
+            )
+                THEN 1
+                ELSE 0
+                END
+                ) AS diterima"),
                 DB::raw("SUM(CASE WHEN p.status = '" . self::STATUS_DITOLAK . "' THEN 1 ELSE 0 END) AS ditolak")
             )
             ->groupBy('t.id', 't.nama_turnamen', 'g.nama_game', 'k.nama_kategori', 't.kuota_peserta')

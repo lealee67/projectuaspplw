@@ -20,12 +20,12 @@ use Illuminate\Support\Facades\DB;
  */
 class BracketService
 {
-    public const STATUS_DITERIMA  = 'diterima';
+    public const STATUS_TERDAFTAR  = 'terdaftar';
     public const STATUS_TERJADWAL = 'terjadwal';
     public const STATUS_SELESAI   = 'selesai';
 
     /**
-     * Susun bracket otomatis dari peserta yang diterima.
+     * Susun bracket otomatis dari peserta yang terdaftar.
      * Jika jumlah peserta bukan pangkat 2, sebagian peserta mendapat BYE
      * (langsung maju ke babak berikutnya tanpa bertanding).
      *
@@ -41,14 +41,21 @@ class BracketService
             }
 
             $peserta = Pendaftaran::where('turnamen_id', $turnamen->id)
-                ->where('status', self::STATUS_DITERIMA)
+                ->where('status', self::STATUS_TERDAFTAR)
+                ->where(function ($query) use ($turnamen) {
+                    $query->whereHas('turnamen', function ($q) {
+                        $q->where('biaya_pendaftaran', '<=', 0);
+                    })->orWhereHas('pembayaran', function ($q) {
+                        $q->where('status', 'lunas');
+                    });
+                })
                 ->pluck('id')
                 ->shuffle()
                 ->values();
 
             $n = $peserta->count();
             if ($n < 2) {
-                throw new DomainException('Minimal 2 peserta berstatus diterima untuk menyusun bracket.');
+                throw new DomainException('Minimal 2 peserta berstatus terdaftar untuk menyusun bracket.');
             }
 
             // size = pangkat 2 terkecil >= n, rounds = jumlah babak

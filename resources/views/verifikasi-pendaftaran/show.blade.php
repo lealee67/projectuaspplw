@@ -181,9 +181,11 @@
                     <th>Status</th>
                     <td>:
                         @if ($pendaftaran->status == 'menunggu')
-                            <span class="badge-soft badge-soft-warning">Menunggu</span>
-                        @elseif ($pendaftaran->status == 'diterima')
-                            <span class="badge-soft badge-soft-success">Diterima</span>
+                            <span class="badge-soft badge-soft-warning">Menunggu Verifikasi</span>
+                        @elseif ($pendaftaran->status == 'terdaftar')
+                            <span class="badge-soft badge-soft-success">Terdaftar</span>
+                        @elseif ($pendaftaran->status == 'menunggu pembayaran')
+                            <span class="badge-soft badge-soft-warning">Menunggu Pembayaran</span>
                         @elseif ($pendaftaran->status == 'ditolak')
                             <span class="badge-soft badge-soft-danger">Ditolak</span>
                         @else
@@ -250,7 +252,7 @@
 
             <div class="card-body p-4">
                 <p class="text-muted mb-3" style="font-size: 0.925rem;">
-                    Apakah pendaftaran ini akan diterima atau ditolak?
+                    Apakah pendaftaran ini akan disetujui atau ditolak?
                 </p>
 
                 <div class="d-flex flex-wrap gap-2">
@@ -260,7 +262,7 @@
                           onsubmit="return confirm('Terima pendaftaran ini?')">
                         @csrf
                         @method('PATCH')
-                        <input type="hidden" name="status" value="diterima">
+                        <input type="hidden" name="status" value="terdaftar">
 
                         <button type="submit" class="btn btn-soft-accept">
                             Terima Pendaftaran

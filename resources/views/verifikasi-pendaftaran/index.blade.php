@@ -92,6 +92,30 @@
         </div>
     @endif
 
+    {{-- Filter by Status --}}
+    @php
+        $filter = request()->query('filter', 'all');
+    @endphp
+    <form method="GET" action="{{ route('verifikasi-pendaftaran.index') }}">
+    <select name="filter" class="form-select" onchange="this.form.submit()">
+        <option value="all" {{ $filter == 'all' ? 'selected' : '' }}>
+            Semua Status
+        </option>
+        <option value="menunggu" {{ $filter == 'menunggu' ? 'selected' : '' }}>
+            Menunggu Verifikasi
+        </option>
+        <option value="terdaftar" {{ $filter == 'terdaftar' ? 'selected' : '' }}>
+            Terdaftar
+        </option>
+        <option value="menunggu pembayaran" {{ $filter == 'menunggu pembayaran' ? 'selected' : '' }}>
+            Menunggu Pembayaran
+        </option>
+        <option value="ditolak" {{ $filter == 'ditolak' ? 'selected' : '' }}>
+            Ditolak
+        </option>
+    </select>
+</form>
+
     {{-- Table Card --}}
     <div class="archamp-table-card shadow-sm">
         <div class="table-responsive">
@@ -121,9 +145,11 @@
 
                             <td>
                                 @if ($p->status == 'menunggu')
-                                    <span class="badge-soft badge-soft-warning">Menunggu</span>
-                                @elseif ($p->status == 'diterima')
-                                    <span class="badge-soft badge-soft-success">Diterima</span>
+                                    <span class="badge-soft badge-soft-warning">Menunggu Verifikasi</span>
+                                @elseif ($p->status == 'terdaftar')
+                                    <span class="badge-soft badge-soft-success">Terdaftar</span>
+                                @elseif ($p->status == 'menunggu pembayaran')
+                                    <span class="badge-soft badge-soft-warning">Menunggu Pembayaran</span>
                                 @elseif ($p->status == 'ditolak')
                                     <span class="badge-soft badge-soft-danger">Ditolak</span>
                                 @else

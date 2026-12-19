@@ -36,7 +36,15 @@ class JadwalPertandinganController extends Controller
             'rounds'         => $turnamen ? $this->bracket->rondePerTurnamen($turnamen->id) : collect(),
             'jumlahDiterima' => $turnamen
                 ? Pendaftaran::where('turnamen_id', $turnamen->id)
-                    ->where('status', BracketService::STATUS_DITERIMA)->count()
+                    ->where('status', BracketService::STATUS_TERDAFTAR)
+                    ->where(function ($query) use ($turnamen) {
+                        $query->whereHas('turnamen', function ($q) {
+                            $q->where('biaya_pendaftaran', '<=', 0);
+                        })->orWhereHas('pembayaran', function ($q) {
+                            $q->where('status', 'lunas');
+                        });
+                    })
+                    ->count()
                 : 0,
         ]);
     }

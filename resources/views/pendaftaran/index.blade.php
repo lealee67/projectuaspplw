@@ -310,9 +310,61 @@
     }
 
     .pagination-wrapper {
-        margin-top: 18px;
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    }
+
+    .pagination-info {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .custom-pagination {
         display: flex;
-        justify-content: flex-end;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .page-btn {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--white);
+        color: var(--navy);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .page-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .page-btn:hover:not(.disabled) {
+        border-color: var(--gold);
+        color: var(--navy);
+        background: #FFFBF0;
+    }
+
+    .page-btn.active {
+        background: var(--navy);
+        color: white;
+        border-color: var(--navy);
+    }
+
+    .page-btn.disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
     }
 
     @media (max-width: 768px) {
@@ -385,37 +437,41 @@
                     @forelse ($pendaftaran as $p)
                         @php
                             $statusKey = strtolower((string) $p->status);
-                            $biayaPendaftaran = (float) ($p->turnamen->biaya_pendaftaran ?? 0);
-
-                            $perluBayar = $statusKey === 'diterima' && $biayaPendaftaran > 0;
-                            $sudahBayar = $p->pembayaran !== null;
-
-                            if ($perluBayar && $sudahBayar) {
-                                $statusLabel = 'Lunas';
-                                $statusClass = 'status-lunas';
-                            } elseif ($perluBayar) {
-                                $statusLabel = 'Menunggu Pembayaran';
-                                $statusClass = 'status-pembayaran';
-                            } else {
-                                $statusLabel = ucfirst($p->status);
-                                $statusClass = match ($statusKey) {
-                                    'diterima' => 'status-diterima',
-                                    'ditolak'  => 'status-ditolak',
-                                    default    => 'status-menunggu',
-                                };
-                            }
 
                             $members = $p->detailPendaftaran->pluck('nama_anggota')->filter();
+
+                            $perluBayar = $statusKey === 'menunggu pembayaran';
+
+                            $sudahBayar = $p->pembayaran !== null
+                                && $p->pembayaran->status === 'lunas';
+
+                            $statusLabel = match ($statusKey) {
+                                'menunggu' => 'Menunggu Verifikasi',
+                                'menunggu pembayaran' => 'Menunggu Pembayaran',
+                                'terdaftar' => 'Terdaftar',
+                                'ditolak' => 'Ditolak',
+                                default => ucfirst($p->status),
+                            };
+
+                            $statusClass = match ($statusKey) {
+                                'terdaftar' => 'status-diterima',
+                                'menunggu pembayaran' => 'status-pembayaran',
+                                'ditolak' => 'status-ditolak',
+                                default => 'status-menunggu',
+                            };
 
                             $rowNumber = method_exists($pendaftaran, 'firstItem')
                                 ? $pendaftaran->firstItem() + $loop->index
                                 : $loop->iteration;
                         @endphp
-                        <tr data-filter="{{ $statusKey === 'menunggu' ? 'menunggu' : (
-                            $statusKey === 'diterima' && $biayaPendaftaran > 0 && !$sudahBayar
-                                ? 'perlu-dibayar'
-                                : ($statusKey === 'diterima' ? 'selesai' : 'ditolak')
-                            ) }}">
+
+                        <tr data-filter="{{ match ($statusKey) {
+                            'menunggu' => 'menunggu',
+                            'menunggu pembayaran' => 'perlu-dibayar',
+                            'terdaftar' => 'selesai',
+                            'ditolak' => 'ditolak',
+                            default => 'menunggu',
+                        } }}">
                             <td class="text-center fw-bold text-muted">{{ $rowNumber }}</td>
                             <td>
                                 <div class="tournament-name">{{ $p->turnamen->nama_turnamen ?? '-' }}</div>
@@ -447,16 +503,15 @@
                                 <span class="time-text">{{ $p->created_at->format('H:i') }} WIB</span>
                             </td>
                             <td>
-                                @if ($perluBayar && !$sudahBayar)
-                                    <a href="{{ route('pembayaran.create', $p->id) }}"
-                                    class="btn-bayar">
+                               @if ($perluBayar && !$sudahBayar)
+                                    <a href="{{ route('pembayaran.create', $p->id) }}" class="btn-bayar">
                                         <i data-lucide="wallet" style="width: 14px; height: 14px;"></i>
                                         Bayar Sekarang
                                     </a>
-                                @elseif ($perluBayar && $sudahBayar)
+                                @elseif ($statusKey === 'terdaftar')
                                     <span class="text-success fw-semibold" style="font-size: 11px;">
                                         <i data-lucide="check-circle" style="width: 14px; height: 14px; vertical-align: middle;"></i>
-                                        Selesai
+                                        Terdaftar
                                     </span>
                                 @else
                                     <span class="text-muted">-</span>
@@ -480,9 +535,41 @@
         </div>
     </div>
 
-    @if (method_exists($pendaftaran, 'links'))
+    @if ($pendaftaran->hasPages())
         <div class="pagination-wrapper">
-            {{ $pendaftaran->links() }}
+            <span class="pagination-info">
+                Menampilkan {{ $pendaftaran->firstItem() }}–{{ $pendaftaran->lastItem() }}
+                dari {{ $pendaftaran->total() }} pendaftaran
+            </span>
+
+            <div class="custom-pagination">
+                @if ($pendaftaran->onFirstPage())
+                    <span class="page-btn disabled">
+                        <i data-lucide="chevron-left"></i>
+                    </span>
+                @else
+                    <a href="{{ $pendaftaran->previousPageUrl() }}" class="page-btn">
+                        <i data-lucide="chevron-left"></i>
+                    </a>
+                @endif
+
+                @for ($page = 1; $page <= $pendaftaran->lastPage(); $page++)
+                    <a href="{{ $pendaftaran->url($page) }}"
+                    class="page-btn {{ $pendaftaran->currentPage() == $page ? 'active' : '' }}">
+                        {{ $page }}
+                    </a>
+                @endfor
+
+                @if ($pendaftaran->hasMorePages())
+                    <a href="{{ $pendaftaran->nextPageUrl() }}" class="page-btn">
+                        <i data-lucide="chevron-right"></i>
+                    </a>
+                @else
+                    <span class="page-btn disabled">
+                        <i data-lucide="chevron-right"></i>
+                    </span>
+                @endif
+            </div>
         </div>
     @endif
 </div>
