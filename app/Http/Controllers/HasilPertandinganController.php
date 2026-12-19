@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Turnamen;
 use App\Models\HasilPertandingan;
 use Illuminate\Http\Request;
 use App\Models\JadwalPertandingan;
@@ -147,4 +148,21 @@ class HasilPertandinganController extends Controller {
         return redirect()->route('hasil-pertandingan.index')
             ->with('success', 'Hasil pertandingan berhasil dihapus.');
     }
+
+   // Menampilkan hasil pertandingan untuk peserta
+public function pesertaIndex()
+{
+
+    $query = HasilPertandingan::with([
+        'jadwalPertandingan.peserta1',
+        'jadwalPertandingan.peserta2',
+        'jadwalPertandingan.turnamen',
+        'turnamen',
+        'pemenang',
+    ]);
+
+    $results = $query->latest()->paginate(6);
+
+    return view('peserta.hasil-pertandingan.index', compact('results'));
+}
 }
