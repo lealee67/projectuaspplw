@@ -13,14 +13,6 @@ class VerifikasiPendaftaranController extends Controller
 {
     public function index()
     {
-        $pendaftaran = Pendaftaran::with([
-            'turnamen',
-            'user',
-            'detailPendaftaran'
-        ])->latest()->get();
-
-        return view('verifikasi-pendaftaran.index', compact('pendaftaran'));
-
         $filter = request('filter', 'all');
 
         $query = Pendaftaran::with([
@@ -29,11 +21,13 @@ class VerifikasiPendaftaranController extends Controller
             'detailPendaftaran',
         ]);
 
-        if ($filter !== 'all') {
-            $query->where('status', $filter);
-        }
+            if ($filter !== 'all') {
+                $query->where('status', $filter);
+            }
 
-        $pendaftaran = $query->latest()->paginate(10)->withQueryString();
+        $pendaftaran = $query->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         return view('verifikasi-pendaftaran.index', compact(
             'pendaftaran',
@@ -46,7 +40,8 @@ class VerifikasiPendaftaranController extends Controller
         $pendaftaran = Pendaftaran::with([
             'turnamen',
             'user',
-            'detailPendaftaran'
+            'detailPendaftaran',
+            'pembayaran'
         ])->findOrFail($id);
 
         return view('verifikasi-pendaftaran.show', compact('pendaftaran'));
