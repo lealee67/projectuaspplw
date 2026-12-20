@@ -203,6 +203,33 @@
         </div>
     </div>
 
+    {{-- Bukti Pembayaran --}}
+    @if ($pendaftaran->pembayaran && $pendaftaran->pembayaran->bukti_pembayaran)
+    <p class="mb-2">
+        Status Pembayaran:
+        <strong>{{ ucfirst($pendaftaran->pembayaran->status) }}</strong>
+    </p>
+
+        @if ($buktiPembayaranUrl)
+            <a href="{{ $buktiPembayaranUrl }}" target="_blank">
+                <img
+                    src="{{ $buktiPembayaranUrl }}"
+                    alt="Bukti Pembayaran"
+                    class="img-fluid rounded border"
+                    style="max-width: 400px;"
+                >
+            </a>
+         @else
+        <p class="text-danger">
+            Gambar bukti pembayaran gagal dimuat.
+        </p>
+        @endif
+        @else
+    <p class="text-muted mb-0">
+        Peserta belum mengunggah bukti pembayaran.
+    </p>
+    @endif
+
     {{-- Data Anggota --}}
     <div class="archamp-card shadow-sm mb-4">
         <div class="archamp-card-header d-flex justify-content-between align-items-center">

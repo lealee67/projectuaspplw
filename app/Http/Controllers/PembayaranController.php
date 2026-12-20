@@ -9,6 +9,8 @@ use App\Models\Turnamen;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class PembayaranController extends Controller
 {
@@ -79,8 +81,31 @@ class PembayaranController extends Controller
             }
 
             // simpan bukti pembayaran
-            $path = $request->file('bukti_pembayaran')
-                ->store('bukti-pembayaran', 'public');
+            $file = $request->file('bukti_pembayaran');
+
+            $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
+
+            $path = $fileName;
+
+            $supabaseUrl = rtrim(config('services.supabase.url'), '/');
+            $bucket = config('services.supabase.bucket');
+            $secretKey = config('services.supabase.secret_key');
+
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $secretKey,
+                'apikey' => $secretKey,
+                'Content-Type' => $file->getMimeType(),
+                'x-upsert' => 'false',
+            ])->withBody(
+                file_get_contents($file->getRealPath()),
+                $file->getMimeType()
+            )->post(
+                "{$supabaseUrl}/storage/v1/object/{$bucket}/{$path}"
+            );
+
+            if (!$response->successful()) {
+                throw new \Exception('Gagal upload bukti pembayaran: ' . $response->body());
+            }
 
             Pembayaran::create([
                 'pendaftaran_id' => $dataPendaftaran->id,
