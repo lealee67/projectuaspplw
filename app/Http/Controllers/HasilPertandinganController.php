@@ -208,8 +208,8 @@ class HasilPertandinganController extends Controller
         });
     }
 
-    $results = $query->latest()->paginate(9)->withQueryString();
+    $results = $query->latest()->paginate(6)->withQueryString();
 
-    return view('peserta.hasil.index', compact('results', 'tournaments'));
+    return view('peserta.hasil-pertandingan.index', compact('results', 'tournaments'));
     }
 }

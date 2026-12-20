@@ -197,7 +197,8 @@
                 </tbody>
             </table>
         </div>
-
+        @include('components.pagination', ['paginator' => $hasil])
     </div>
 </div>
 @endsection
+

@@ -309,12 +309,6 @@
         margin-bottom: 14px;
     }
 
-    .pagination-wrapper {
-        margin-top: 18px;
-        display: flex;
-        justify-content: flex-end;
-    }
-
     @media (max-width: 768px) {
         .summary-strip {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -479,13 +473,8 @@
             </table>
         </div>
     </div>
-
-    @if (method_exists($pendaftaran, 'links'))
-        <div class="pagination-wrapper">
-            {{ $pendaftaran->links() }}
-        </div>
-    @endif
-</div>
+    @include('components.pagination', ['paginator' => $pendaftaran])
+    </div>
 @endsection
 
 @push('scripts')
