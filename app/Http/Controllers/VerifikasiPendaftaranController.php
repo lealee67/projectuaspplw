@@ -8,6 +8,7 @@ use App\Models\VerifikasiPendaftaran;
 use App\Models\Turnamen;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 
 class VerifikasiPendaftaranController extends Controller
 {
@@ -37,15 +38,53 @@ class VerifikasiPendaftaranController extends Controller
 
     public function show($id)
     {
-        $pendaftaran = Pendaftaran::with([
-            'turnamen',
-            'user',
-            'detailPendaftaran',
-            'pembayaran'
-        ])->findOrFail($id);
+    $pendaftaran = Pendaftaran::with([
+        'turnamen',
+        'user',
+        'detailPendaftaran',
+        'pembayaran'
+    ])->findOrFail($id);
 
-        return view('verifikasi-pendaftaran.show', compact('pendaftaran'));
+    $buktiPembayaranUrl = null;
+
+    if ($pendaftaran->pembayaran?->bukti_pembayaran) {
+        $path = $pendaftaran->pembayaran->bukti_pembayaran;
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . config('services.supabase.secret_key'),
+            'apikey' => config('services.supabase.secret_key'),
+        ])->post(
+            rtrim(config('services.supabase.url'), '/') .
+            '/storage/v1/object/sign/' .
+            config('services.supabase.bucket') .
+            '/' . $path,
+            [
+                'expiresIn' => 3600,
+            ]
+        );
+
+        if ($response->successful()) {
+            $signedPath = $response->json('signedURL');
+
+            if (str_starts_with($signedPath, 'http')) {
+                $buktiPembayaranUrl = $signedPath;
+            } elseif (str_starts_with($signedPath, '/storage/v1/')) {
+                $buktiPembayaranUrl =
+                    rtrim(config('services.supabase.url'), '/') . $signedPath;
+            } else {
+                $buktiPembayaranUrl =
+                    rtrim(config('services.supabase.url'), '/') .
+                    '/storage/v1' . $signedPath;
+            }
+        }
     }
+
+    return view('verifikasi-pendaftaran.show', compact(
+        'pendaftaran',
+        'buktiPembayaranUrl'
+    ));
+}
+
 
     public function updateStatus(Request $request, $id)
     {
