@@ -372,6 +372,75 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
+    .btn-lihat-alasan {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #FDECEC;
+    color: #B02A37;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    min-width: max-content;
+    justify-content: center;
+    }
+
+    .action-cell {
+    text-align: center;
+    }
+
+    .action-cell .btn-lihat-alasan {
+        margin-inline: auto;
+    }
+
+    .btn-lihat-alasan:hover {
+        background: #B02A37;
+        color: #fff;
+    }
+
+    .btn-lihat-alasan:focus-visible {
+        outline: 2px solid #B02A37;
+        outline-offset: 3px;
+    }
+
+    .modal-alasan {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    border: none;
+    border-radius: 18px;
+    padding: 24px;
+    width: 90%;
+    max-width: 420px;
+    height: fit-content;
+    max-height: 80vh;
+    box-sizing: border-box;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-alasan h5 {
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    .modal-alasan p {
+        margin: 12px 0 20px;
+        line-height: 1.6;
+    }
+
+    .modal-alasan .btn-bayar {
+        min-width: 76px;
+    }
+
+    .modal-alasan::backdrop {
+        background: rgba(15, 30, 50, 0.55);
+        backdrop-filter: blur(3px);
+    }
 </style>
 @endpush
 
@@ -413,7 +482,7 @@
     </div>
 
     <div class="summary-box" data-filter="selesai">
-        <span>Selesai</span>
+        <span>Terdaftar</span>
         <strong>{{ $selesaiCount }}</strong>
     </div>
 </div>
@@ -513,6 +582,32 @@
                                         <i data-lucide="check-circle" style="width: 14px; height: 14px; vertical-align: middle;"></i>
                                         Terdaftar
                                     </span>
+                                @elseif ($statusKey === 'ditolak')
+                                    <button
+                                        type="button"
+                                        class="btn-lihat-alasan"
+                                        onclick="document.getElementById('alasan-{{ $p->id }}').showModal()">
+                                        <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                                        Lihat Alasan
+                                    </button>
+
+                                    <dialog id="alasan-{{ $p->id }}" class="modal-alasan">
+
+                                        <h5 style="color: var(--navy); font-weight: 800;">
+                                            Alasan Penolakan
+                                        </h5>
+
+                                        <p style="font-size: 13px; color: var(--muted); margin-top: 12px;">
+                                            {{ $p->alasan_penolakan ?: 'Tidak ada alasan penolakan yang tercatat.' }}
+                                        </p>
+
+                                        <button
+                                            type="button"
+                                            class="btn-bayar"
+                                            onclick="this.closest('dialog').close()">
+                                            Tutup
+                                        </button>
+                                    </dialog>
                                 @else
                                     <span class="text-muted">-</span>
                                 @endif
