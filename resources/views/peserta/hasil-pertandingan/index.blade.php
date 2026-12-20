@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Hasil Pertandingan - ARCHAMP')
@@ -34,6 +35,60 @@
         margin-top: 4px;
         margin-bottom: 0;
     }
+
+    .hsl-filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 24px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+    }
+
+    .hsl-select,
+    .hsl-input {
+        padding: 9px 13px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 13px;
+        background: #F9FBFD;
+        color: var(--text);
+    }
+
+    .hsl-input {
+        min-width: 210px;
+        flex: 1;
+    }
+
+    .hsl-btn {
+        background: var(--navy);
+        color: var(--white);
+        border: none;
+        border-radius: 8px;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .hsl-btn:hover {
+        background: var(--navy-dark);
+        color: var(--gold);
+    }
+
+    .hsl-btn-reset {
+        background: #EEF2F7;
+        color: var(--navy);
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+    }
+
     .hsl-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -180,6 +235,28 @@
         font-size: 20px;
     }
 }
+
+    .score-board {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #F8FAFC;
+        border: 1px solid #E8EEF5;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--navy);
+    }
+
+    .score-val {
+        background: var(--navy);
+        color: var(--gold);
+        padding: 3px 10px;
+        border-radius: 7px;
+        font-weight: 800;
+    }
+
     .empty-hsl {
         grid-column: 1 / -1;
         background: var(--white);
@@ -191,60 +268,10 @@
         font-size: 14px;
     }
 
-    .pagination-wrapper {
+    .pagination-wrap {
         margin-top: 20px;
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-    .pagination-info {
-        font-size: 12px;
-        color: var(--muted);
-    }
-    .custom-pagination {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .page-btn {
-    width: 36px;
-    height: 36px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--white);
-    color: var(--navy);
-    font-size: 13px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: 0.2s;
-    }
-
-    .page-btn svg {
-        width: 16px;
-        height: 16px;
-    }
-
-    .page-btn:hover:not(.disabled) {
-    border-color: var(--gold);
-    color: var(--navy);
-    background: #FFFBF0;
-    }
-
-    .page-btn.active {
-    background: var(--navy);
-    color: white;
-    border-color: var(--navy);
-    }
-
-    .page-btn.disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+        justify-content: flex-end;
     }
 
     @media (max-width: 992px) {
@@ -270,6 +297,34 @@
             Lihat rekap pemenang dan skor akhir pertandingan yang sudah selesai.
         </p>
     </div>
+
+    <form action="{{ route('peserta.hasil.index') }}" method="GET"
+        class="hsl-filter-form">
+
+        <select name="turnamen_id" class="hsl-select">
+            <option value="">Semua Turnamen</option>
+
+            @foreach ($tournaments as $t)
+                <option value="{{ $t->id }}"
+                    {{ request('turnamen_id') == $t->id ? 'selected' : '' }}>
+                    {{ $t->nama_turnamen }}
+                </option>
+            @endforeach
+        </select>
+
+        <input type="text"
+            name="search"
+            value="{{ request('search') }}"
+            placeholder="Cari nama tim pemenang atau turnamen..."
+            class="hsl-input">
+
+        <button type="submit" class="hsl-btn">Filter</button>
+
+        @if (request()->hasAny(['turnamen_id', 'search']))
+            <a href="{{ route('peserta.hasil.index') }}"
+                class="hsl-btn-reset">Reset</a>
+        @endif
+    </form>
 
     <div class="hsl-grid">
         @forelse ($results as $hasil)
@@ -337,14 +392,15 @@
                         <span class="match-team-score">{{ $skor1 }}</span>
                     </div>
 
-                    <div class="match-vs">VS</div>
-                    <div class="match-team">
-                        <div class="match-team-name">
-                            {{ $namaPeserta2 }}
-                        </div>
-                        <span class="match-team-score">{{ $skor2 }}</span>
-                    </div>
-                </div>
+    <div class="match-vs">VS</div>
+
+    <div class="match-team">
+        <div class="match-team-name">
+            {{ $namaPeserta2 }}
+        </div>
+        <span class="match-team-score">{{ $skor2 }}</span>
+    </div>
+</div>
             </div>
 
         @empty
@@ -354,43 +410,10 @@
         @endforelse
     </div>
 
-    @if ($results->hasPages())
-    <div class="pagination-wrapper">
-        <span class="pagination-info">
-            Menampilkan {{ $results->firstItem() }}-{{ $results->lastItem() }}
-            dari {{ $results->total() }} hasil pertandingan
-
-        </span>
-
-        <div class="custom-pagination">
-            @if ($results->onFirstPage())
-            <span class="page-btn disabled">
-                <i data-lucide="chevron-left"></i>
-            </span>
-            @else
-            <a href="{{ $results->previousPageUrl() }}" class="page-btn">
-                <i data-lucide="chevron-left"></i>
-            </a>
-             @endif
-
-             @for ($page = 1; $page <= $results->lastPage(); $page++)
-             <a href="{{ $results->url($page) }}"
-                class="page-btn {{ $results->currentPage() == $page ? 'active' : '' }}">
-                {{ $page }}
-            </a>
-            @endfor
-
-            @if ($results->hasMorePages())
-            <a href="{{ $results->nextPageUrl() }}" class="page-btn">
-                <i data-lucide="chevron-right"></i>
-            </a>
-            @else
-            <span class="page-btn disabled">
-                <i data-lucide="chevron-right"></i>
-            </span>
-            @endif
+    @if (method_exists($results, 'links'))
+        <div class="pagination-wrap">
+            {{ $results->links() }}
         </div>
-    </div>
     @endif
 </div>
 @endsection
