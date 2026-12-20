@@ -141,32 +141,17 @@ class JadwalPertandinganController extends Controller
 
     public function pesertaIndex(Request $request)
     {
-        $tournaments = Turnamen::with('kategoriKompetisi.game')
-            ->orderByDesc('id')
-            ->get();
-
-        $query = JadwalPertandingan::with([
+        $jadwal = JadwalPertandingan::with([
             'turnamen.kategoriKompetisi.game',
-            // Jika ada relasi tim/peserta (misal: 'timA', 'timB' atau 'peserta1', 'peserta2'),
-            // bisa ditambahkan di sini setelah mengecek nama relasinya di model JadwalPertandingan.
-        ]);
+            'peserta1',
+            'peserta2',
 
-        if ($request->filled('turnamen_id')) {
-            $query->where('turnamen_id', $request->turnamen_id);
-        }
+        ])
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('turnamen', function ($tq) use ($search) {
-                    $tq->where('nama_turnamen', 'like', "%{$search}%");
-                });
-            });
-        }
+        ->latest()
+        ->paginate(6);
 
-        $schedules = $query->latest()->paginate(9)->withQueryString();
-
-        return view('peserta.jadwal.index', compact('schedules', 'tournaments'));
+        return view('peserta.jadwal-pertandingan.index', compact('jadwal'));
     }
 
     public function guestIndex(Request $request)
@@ -175,7 +160,7 @@ class JadwalPertandinganController extends Controller
         'turnamen.kategoriKompetisi.game',
         ])
             ->latest()
-            ->paginate(9);
+            ->paginate(6);
 
     return view('guest.jadwal-pertandingan', compact('schedules'));
     }

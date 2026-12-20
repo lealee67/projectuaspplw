@@ -229,13 +229,6 @@
             </table>
         </div>
     </div>
-
-    {{-- Pagination --}}
-    @if ($turnamen->hasPages())
-        <div class="mt-3">
-            {{ $turnamen->links() }}
-        </div>
-    @endif
-
+@include('components.pagination', ['paginator' => $turnamen])
 </div>
 @endsection

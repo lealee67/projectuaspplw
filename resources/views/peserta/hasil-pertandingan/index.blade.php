@@ -409,11 +409,6 @@
             </div>
         @endforelse
     </div>
-
-    @if (method_exists($results, 'links'))
-        <div class="pagination-wrap">
-            {{ $results->links() }}
-        </div>
-    @endif
+@include('components.pagination', ['paginator' => $results])
 </div>
 @endsection

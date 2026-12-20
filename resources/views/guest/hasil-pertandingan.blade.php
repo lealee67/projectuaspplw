@@ -1,5 +1,4 @@
-﻿
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Hasil Pertandingan - ARCHAMP')
 
@@ -146,10 +145,6 @@
         color: #7B8798;
     }
 
-    .hasil-pagination {
-        margin-top: 25px;
-    }
-
     @media (max-width: 1100px) {
         .hasil-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -236,10 +231,7 @@
             </div>
         @endforelse
     </div>
-
-    <div class="hasil-pagination">
-        {{ $hasil->links() }}
-    </div>
+    @include('components.pagination', ['paginator' => $hasil])
 
 </div>
 @endsection
