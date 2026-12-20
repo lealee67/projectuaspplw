@@ -1,5 +1,6 @@
-<!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+
+<!DOCTYPE html>
+<html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -238,7 +239,6 @@
         }
 
 
-
         /* RESPONSIVE */
 
         @media (max-width: 768px) {
@@ -282,30 +282,95 @@
                 flex-wrap: wrap;
             }
 
-            .sidebar-menu a {
-                font-size: 11px;
-                padding: 9px;
-            }
+/* TOMBOL SIDEBAR */
+.topbar {
+    justify-content: space-between;
+}
 
-            .sidebar-bottom {
-                margin-top: 10px;
-            }
+.sidebar-toggle {
+    border: none;
+    background: transparent;
+    color: var(--navy);
+    font-size: 24px;
+    cursor: pointer;
+    padding: 8px;
+}
 
-            .topbar {
-                height: 65px;
-                padding: 0 18px;
-            }
+/* SIDEBAR DESKTOP */
+.sidebar {
+    transition: width 0.3s ease, padding 0.3s ease;
+    overflow-x: hidden;
+}
 
-            main {
-                padding: 20px 16px;
-            }
-        }
+.app-layout.sidebar-collapsed .sidebar {
+    width: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .guest-navbar {
+        height: auto;
+        padding: 18px 5%;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .guest-menu {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .guest-menu a {
+        font-size: 12px;
+    }
+
+    .app-layout {
+        flex-direction: row;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 255px;
+        min-width: 0;
+        flex-shrink: 0;
+        transform: none;
+        transition: width 0.3s ease, padding 0.3s ease;
+        overflow-y: auto;
+    }
+
+    .app-layout.sidebar-collapsed .sidebar {
+        width: 0;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .main-wrapper {
+        flex: 1;
+        width: 0;
+        min-width: 0;
+    }
+
+    .topbar {
+        height: 65px;
+        padding: 0 18px;
+    }
+
+    main {
+        padding: 20px 16px;
+    }
+}
+
     </style>
 
     @stack('styles')
 </head>
 
 <body>
+
 @php
     $role = strtolower((string) session('user_role'));
     $isPanitia = $role === 'panitia';
@@ -318,17 +383,17 @@
 
         <div class="guest-menu">
             <a href="/">Beranda</a>
+            <a href="{{ route('guest.games') }}">Games</a>
+            <a href="{{ route('guest.turnamen') }}">Turnamen</a>
             <a href="/#fitur">Fitur</a>
             <a href="/#tentang">Tentang</a>
-            <a href="{{ route('guest.games') }}">Games</a>
-
 
             @if (Route::has('login'))
-                <a href="{{ route('login') }}" class="login-btn">Masuk</a>
+               <a href="{{ route('login') }}" class="login-btn">Masuk</a>
             @endif
 
             @if (Route::has('register'))
-                <a href="{{ route('register') }}" class="register-btn">Daftar</a>
+               <a href="{{ route('register') }}" class="register-btn">Daftar</a>
             @endif
         </div>
     </nav>
@@ -435,14 +500,73 @@
                     <span>Daftar Juara</span>
                 </a>
 
-            @endif
-        </nav>
+                @if($isPanitia)
+
+                    <a href="{{ route('panitia.dashboard') }}">
+                         Dashboard
+                    </a>
+
+                    <a href="{{ route('games.index') }}">
+                         Kelola Game
+                    </a>
+
+                    <a href="{{ route('kategori-kompetisi.index') }}">
+                         Kategori Kompetisi
+                    </a>
+
+                    <a href="{{ route('turnamen.index') }}">
+                         Kelola Turnamen
+                    </a>
+
+                    <a href="#" class="active">
+                         Verifikasi Pendaftaran
+                    </a>
+
+                    <a href="{{ route('jadwal-pertandingan.index') }}">
+                         Jadwal Pertandingan
+                    </a>
+
+                    <a href="{{ route('hasil-pertandingan.index') }}">
+                         Hasil Pertandingan
+                    </a>
+
+                @else
+
+                    <a href="{{ route('peserta.dashboard') }}">
+                         Dashboard
+                    </a>
+
+                    <a href="{{ route('guest.turnamen') }}">
+                     Lihat Turnamen
+                    </a>
+
+                    <a href="{{ route('guest.games') }}">
+                     Lihat Games
+                    </a>
+
+                    <a href="{{ route('pendaftaran.create') }}">
+                     Pendaftaran Saya
+                    </a>
+
+                    <a href="{{ route('peserta.jadwal-pertandingan') }}">
+                     Jadwal Pertandingan
+                    </a>
+
+                    <a href="{{ route('peserta.hasil.index') }}">
+                     Hasil Pertandingan
+                    </a>
+                    
+                    @endif
+
+                @endif
+
+            </nav>
 
             <div class="sidebar-bottom">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="logout-btn">
-                        ↪ &nbsp; Logout
+                        &#x21A9; &nbsp; Logout
                     </button>
                 </form>
             </div>
@@ -450,9 +574,16 @@
         </aside>
 
         <div class="main-wrapper">
-
             <header class="topbar">
-                <div class="user-info">
+
+    <button type="button"
+            class="sidebar-toggle"
+            onclick="document.querySelector('.app-layout').classList.toggle('sidebar-collapsed')"
+            aria-label="Buka atau tutup sidebar">
+        &#9776;
+    </button>
+
+    <div class="user-info">
                     <div class="user-avatar">
                         {{ strtoupper(substr(Auth::user()->nama ?? 'U', 0, 1)) }}
                     </div>
