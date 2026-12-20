@@ -25,7 +25,15 @@ class LoginController extends Controller
 
             session(['user_role' => $user->role->nama_role]);
 
-            return redirect('/home');
+            if ($user->role->nama_role === 'panitia') {
+                return redirect()->route('panitia.dashboard');
+            }
+
+            if ($user->role->nama_role === 'peserta') {
+                return redirect()->route('peserta.dashboard');
+            }
+
+            return redirect('/');
         }
 
         return back()->withErrors([

@@ -23,6 +23,10 @@ class JadwalPertandingan extends Model
         'status',
     ];
 
+    protected $casts = [
+        'tanggal_pertandingan' => 'date',
+    ];
+
     public function turnamen()
     {
         return $this->belongsTo(Turnamen::class);
@@ -50,6 +54,6 @@ class JadwalPertandingan extends Model
 
     public function hasilPertandingan()
     {
-        return $this->hasOne(HasilPertandingan::class);
+        return $this->hasOne(HasilPertandingan::class, 'jadwal_pertandingan_id');
     }
 }

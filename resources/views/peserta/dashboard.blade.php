@@ -178,7 +178,7 @@
     {{-- WELCOME BANNER --}}
     <section class="welcome-banner">
         <h2>
-            Halo, {{ optional(Auth::user())->nama ?? 'Peserta' }}! 👋
+            Halo, {{ optional(Auth::user())->nama ?? 'Peserta' }}!
         </h2>
 
         <p>
@@ -197,61 +197,99 @@
     <div class="dashboard-grid">
 
         <div class="dashboard-card">
-            <div class="card-icon">🏆</div>
+            <div class="card-icon">
+                <i data-lucide="trophy"></i>
+            </div>
             <h3>Lihat Turnamen</h3>
             <p>
                 Temukan berbagai turnamen e-sports
                 dan informasi kompetisi yang tersedia.
             </p>
-            <a href="#" class="card-link">
+            <a href="{{ route('kompetisi.index') }}" class="card-link">
                 Lihat Turnamen →
             </a>
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">📝</div>
+            <div class="card-icon">
+                <i data-lucide="clipboard-list"></i>
+            </div>
             <h3>Pendaftaran Saya</h3>
             <p>
                 Pantau informasi dan status pendaftaran
                 turnamen yang kamu ikuti.
             </p>
-            <a href="#" class="card-link">
+            <a href="{{ route('pendaftaran.index') }}" class="card-link">
                 Lihat Pendaftaran →
             </a>
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">📅</div>
+            <div class="card-icon">
+                <i data-lucide="calendar"></i>
+            </div>
             <h3>Jadwal Pertandingan</h3>
             <p>
                 Lihat jadwal pertandingan dan
                 informasi waktu kompetisi.
             </p>
-            <a href="#" class="card-link">
+            <a href="{{ route('jadwal-pertandingan.index') }}" class="card-link">
                 Lihat Jadwal →
             </a>
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">📊</div>
+            <div class="card-icon">
+                <i data-lucide="flag"></i>
+            </div>
             <h3>Hasil Pertandingan</h3>
             <p>
                 Pantau hasil pertandingan dan
                 perkembangan kompetisi.
             </p>
-            <a href="#" class="card-link">
+            <a href="{{ route('peserta.hasil.index') }}" class="card-link">
                 Lihat Hasil →
             </a>
         </div>
 
         <div class="dashboard-card">
-            <div class="card-icon">🥇</div>
+            <div class="card-icon">
+                <i data-lucide="gamepad2"></i>
+            </div>
+            <h3>Daftar Game</h3>
+            <p>
+                Lihat daftar game yang dipertandingkan
+                dalam berbagai turnamen e-sports.
+            </p>
+            <a href="{{ route('peserta.games.index') }}" class="card-link">
+                Lihat Games →
+            </a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="swords"></i>
+            </div>
+            <h3>Kategori Kompetisi</h3>
+            <p>
+                Lihat berbagai kategori kompetisi
+                yang tersedia dalam platform ini.
+            </p>
+            <a href="{{ route('peserta.kategori.index') }}" class="card-link">
+                Lihat Kategori →
+            </a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="award"></i>
+            </div>
             <h3>Daftar Juara</h3>
             <p>
                 Lihat informasi pemenang dan
                 peringkat dari turnamen yang telah selesai.
             </p>
-            <a href="#" class="card-link">
+            <a href="{{ route('peserta.penetapan-juara.index') }}" class="card-link">
                 Lihat Daftar Juara →
             </a>
         </div>

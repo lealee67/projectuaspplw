@@ -13,7 +13,7 @@ class RegisterController extends Controller
 {
     use RegistersUsers;
 
-    protected $redirectTo = '/home';
+    protected $redirectTo = '/login';
 
     protected function validator(array $data)
     {
@@ -34,5 +34,15 @@ class RegisterController extends Controller
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
         ]);
+    }
+
+    protected function registered($request, $user)
+    {
+        auth()->logout();
+
+        return redirect('/login')->with(
+            'regis.success',
+            'Registrasi berhasil! Silakan login.'
+        );
     }
 }

@@ -1,4 +1,3 @@
-﻿
 @extends('layouts.app')
 
 @section('title', 'Beranda - ARCHAMP')
@@ -70,6 +69,7 @@
         font-size: 13px;
         font-weight: 700;
         transition: 0.25s;
+        text-decoration: none;
     }
 
     .home-btn-primary {
@@ -104,6 +104,7 @@
         font-weight: 800;
         letter-spacing: 2px;
         margin-bottom: 12px;
+        text-transform: uppercase;
     }
 
     .home-section h2 {
@@ -155,6 +156,7 @@
         justify-content: center;
         align-items: center;
         background: #FFF5DE;
+        color: #C18A1D;
         border-radius: 12px;
         margin-bottom: 20px;
     }
@@ -235,7 +237,10 @@
             font-size: 23px;
         }
 
-        .feature-grid {
+        .feature-grid,
+        .game-grid,
+        .category-grid,
+        .tournament-grid {
             grid-template-columns: 1fr;
         }
 
@@ -268,6 +273,13 @@
     yang memudahkan kamu menemukan kompetisi, melihat jadwal
     pertandingan, dan mengikuti hasil pertandingan dalam satu tempat.
         </p>
+
+        <br>
+        <div class="hero-actions">
+            <a href="{{ route('turnamen.index') }}" class="home-btn home-btn-primary">
+                Daftar Turnamen Sekarang! &nbsp; →
+            </a>
+        </div>
 
     </section>
 
@@ -346,9 +358,6 @@
             kompetisi dari setiap turnamen.
         </p>
     </a>
-
-</div>
-
 
 </div>
 

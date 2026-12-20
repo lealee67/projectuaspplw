@@ -15,11 +15,40 @@ class TurnamenController extends Controller
     public function index(): View
     {
         $turnamen = Turnamen::with('kategoriKompetisi.game')
-            ->withCount('pendaftaran')
+            ->withCount(['pendaftaran' => function ($query) {
+                $query->where('status', 'terdaftar')
+                    ->where(function ($q) {
+                        $q->whereHas('turnamen', function ($t) {
+                            $t->where('biaya_pendaftaran', '<=', 0);
+                        })->orWhereHas('pembayaran', function ($p) {
+                            $p->where('status', 'lunas');
+                        });
+                    });
+            }])
             ->orderByDesc('id')
             ->paginate(10);
 
         return view('turnamen.index', compact('turnamen'));
+    }
+
+    public function daftar(): View
+    {
+        $turnamen = Turnamen::with('kategoriKompetisi.game')
+        ->withCount(['pendaftaran' => function ($query) {
+            $query->where('status', 'terdaftar')
+                ->where(function ($q) {
+                    $q->whereHas('turnamen', function ($t) {
+                        $t->where('biaya_pendaftaran', '<=', 0);
+                    })->orWhereHas('pembayaran', function ($p) {
+                        $p->where('status', 'lunas');
+                    });
+                });
+        }])
+        ->where('status', 'dibuka')
+        ->orderByDesc('id')
+        ->paginate(10);
+
+    return view('turnamen.daftar', compact('turnamen'));
     }
 
     public function create(): View
@@ -62,7 +91,16 @@ class TurnamenController extends Controller
         }
 
         // Kuota tidak boleh lebih kecil dari jumlah pendaftar yang ada
-        $jumlahPendaftar = $turnamen->pendaftaran()->count();
+        $jumlahPendaftar = $turnamen->pendaftaran()
+            ->where('status', 'terdaftar')
+            ->where(function ($q) {
+                $q->whereHas('turnamen', function ($t) {
+                    $t->where('biaya_pendaftaran', '<=', 0);
+                })->orWhereHas('pembayaran', function ($p) {
+                    $p->where('status', 'lunas');
+                });
+            })
+            ->count();
         if ($data['kuota_peserta'] < $jumlahPendaftar) {
             return back()->withInput()->withErrors([
                 'kuota_peserta' => "Kuota tidak boleh kurang dari jumlah pendaftar saat ini ($jumlahPendaftar).",
