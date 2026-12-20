@@ -269,6 +269,11 @@
             </div>
         @endforelse
     </div>
-@include('components.pagination', ['paginator' => $turnamen])
+
+    @if (method_exists($turnamen, 'links'))
+        <div class="mt-4">
+            {{ $turnamen->links() }}
+        </div>
+    @endif
 </div>
 @endsection

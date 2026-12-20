@@ -31,7 +31,7 @@ class PenetapanJuaraController extends Controller
             ->orderByDesc('id')
             ->paginate(10);
 
-        return view('penetapan-juara.index', compact('turnamen'));
+        return view('penetapan_juara.index', compact('turnamen'));
     }
 
     /** Rekap hasil + form penetapan juara untuk satu turnamen */
@@ -39,7 +39,7 @@ class PenetapanJuaraController extends Controller
     {
         $turnamen->load('kategoriKompetisi.game');
 
-        return view('penetapan-juara.show', [
+        return view('penetapan_juara.show', [
             'turnamen' => $turnamen,
             'rekap'    => $this->rekap($turnamen),
             'siap'     => $this->siapDitetapkan($turnamen),

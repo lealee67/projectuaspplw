@@ -170,6 +170,12 @@
         font-size: 14px;
     }
 
+    .pagination-wrap {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
     @media (max-width: 992px) {
         .jdw-grid {
             grid-template-columns: repeat(2, 1fr);
@@ -296,6 +302,12 @@
             </div>
         @endforelse
     </div>
-@include('components.pagination', ['paginator' => $schedules])
+
+    @if (method_exists($schedules, 'links'))
+        <div class="pagination-wrap">
+            {{ $schedules->links() }}
+        </div>
+    @endif
+
 </div>
 @endsection

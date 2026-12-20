@@ -121,6 +121,6 @@
         @endforelse
     </div>
 
-    @include('components.pagination', ['paginator' => $turnamen])
+    <div class="mt-4">{{ $turnamen->links('pagination::bootstrap-5') }}</div>
 </div>
 @endsection
