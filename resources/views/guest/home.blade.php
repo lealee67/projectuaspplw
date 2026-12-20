@@ -16,7 +16,7 @@
     .home-hero {
         background: linear-gradient(120deg, #17365D, #244C78);
         color: white;
-        padding: 85px 40px;
+        padding: 55px 40px 60px;
         border-radius: 18px;
         text-align: center;
         position: relative;
@@ -48,7 +48,7 @@
 
     .home-hero p {
         max-width: 680px;
-        margin: 0 auto 32px;
+        margin: 0 auto;
         font-size: 15px;
         line-height: 1.8;
         color: #E1E9F2;
@@ -132,11 +132,14 @@
     }
 
     .feature-card {
+        display: block;
         background: white;
         border: 1px solid #E8ECF2;
         border-radius: 14px;
         padding: 30px 25px;
         text-align: left;
+        text-decoration: none;
+        color: inherit;
         transition: 0.25s;
     }
 
@@ -155,9 +158,18 @@
         background: #FFF5DE;
         color: #C18A1D;
         border-radius: 12px;
-        font-size: 23px;
         margin-bottom: 20px;
     }
+
+    .feature-icon svg {
+    width: 25px;
+    height: 25px;
+    stroke: #17365D;
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 
     .feature-card h3 {
         color: #17365D;
@@ -170,242 +182,6 @@
         color: #7B8798;
         font-size: 13px;
         line-height: 1.8;
-    }
-
-    /* GAME GRID */
-
-    .game-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 20px;
-        margin-top: 35px;
-    }
-
-    .game-card {
-        background: white;
-        border: 1px solid #E8ECF2;
-        border-radius: 14px;
-        overflow: hidden;
-        transition: 0.25s;
-        text-align: left;
-    }
-
-    .game-card:hover {
-        transform: translateY(-5px);
-        border-color: #F4B942;
-        box-shadow: 0 12px 30px rgba(23,54,93,0.07);
-    }
-
-    .game-thumb {
-        width: 100%;
-        height: 150px;
-        object-fit: cover;
-        background: #EDF2F8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #17365D;
-    }
-
-    .game-body {
-        padding: 18px 20px;
-    }
-
-    .game-genre {
-        display: inline-block;
-        font-size: 11px;
-        font-weight: 700;
-        color: #C18A1D;
-        background: #FFF5DE;
-        padding: 4px 10px;
-        border-radius: 20px;
-        margin-bottom: 8px;
-    }
-
-    .game-body h3 {
-        color: #17365D;
-        font-size: 16px;
-        font-weight: 800;
-        margin-bottom: 6px;
-    }
-
-    .game-body p {
-        color: #7B8798;
-        font-size: 12px;
-        line-height: 1.6;
-    }
-
-    /* KATEGORI KOMPETISI */
-
-    .category-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px;
-        margin-top: 35px;
-    }
-
-    .category-card {
-        background: white;
-        border: 1px solid #E8ECF2;
-        border-left: 4px solid #F4B942;
-        border-radius: 12px;
-        padding: 22px 24px;
-        text-align: left;
-        transition: 0.25s;
-    }
-
-    .category-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 25px rgba(23,54,93,0.06);
-    }
-
-    .category-badge {
-        font-size: 11px;
-        font-weight: 700;
-        color: #244C78;
-        background: #EDF2F8;
-        padding: 4px 10px;
-        border-radius: 6px;
-        display: inline-block;
-        margin-bottom: 10px;
-    }
-
-    .category-card h3 {
-        color: #17365D;
-        font-size: 16px;
-        font-weight: 800;
-        margin-bottom: 8px;
-    }
-
-    .category-card p {
-        color: #7B8798;
-        font-size: 13px;
-        line-height: 1.7;
-    }
-
-    /* TURNAMEN CARDS */
-
-    .tournament-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 22px;
-        margin-top: 35px;
-    }
-
-    .tournament-card {
-        background: white;
-        border: 1px solid #E8ECF2;
-        border-radius: 14px;
-        padding: 25px;
-        text-align: left;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        transition: 0.25s;
-    }
-
-    .tournament-card:hover {
-        transform: translateY(-5px);
-        border-color: #17365D;
-        box-shadow: 0 12px 30px rgba(23,54,93,0.08);
-    }
-
-    .tournament-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 14px;
-    }
-
-    .tournament-game {
-        font-size: 11px;
-        font-weight: 700;
-        color: #17365D;
-        background: #EDF2F8;
-        padding: 5px 11px;
-        border-radius: 20px;
-    }
-
-    .tournament-status {
-        font-size: 11px;
-        font-weight: 700;
-        padding: 5px 11px;
-        border-radius: 20px;
-    }
-
-    .status-open {
-        background: #E6F7ED;
-        color: #1B7A43;
-    }
-
-    .status-ongoing {
-        background: #FFF5DE;
-        color: #C18A1D;
-    }
-
-    .status-finished {
-        background: #F1F3F6;
-        color: #65748A;
-    }
-
-    .tournament-card h3 {
-        color: #17365D;
-        font-size: 17px;
-        font-weight: 800;
-        margin-bottom: 12px;
-        line-height: 1.4;
-    }
-
-    .tournament-meta {
-        list-style: none;
-        padding: 0;
-        margin: 0 0 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        font-size: 13px;
-        color: #65748A;
-    }
-
-    .tournament-meta li {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .tournament-meta i {
-        width: 15px;
-        height: 15px;
-        color: #C18A1D;
-    }
-
-    .tournament-btn {
-        display: block;
-        text-align: center;
-        background: #17365D;
-        color: white;
-        padding: 11px 16px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 700;
-        text-decoration: none;
-        transition: 0.2s;
-    }
-
-    .tournament-btn:hover {
-        background: #244C78;
-    }
-
-    .empty-state {
-        grid-column: 1 / -1;
-        background: #F8FAFC;
-        border: 1px dashed #CBD5E1;
-        border-radius: 12px;
-        padding: 35px 20px;
-        text-align: center;
-        color: #7B8798;
-        font-size: 14px;
     }
 
     /* ABOUT */
@@ -444,20 +220,9 @@
 
     /* RESPONSIVE */
 
-    @media (max-width: 992px) {
-        .game-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-
-        .category-grid,
-        .tournament-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
     @media (max-width: 768px) {
         .home-hero {
-            padding: 60px 22px;
+            padding: 45px 22px;
         }
 
         .home-hero p {
@@ -499,24 +264,20 @@
         </div>
 
         <h1>
-            Manage Your Tournament,<br>
-            <span>Win the Competition.</span>
+            Temukan Turnamenmu,<br>
+            <span>Raih Kemenangan.</span>
         </h1>
 
         <p>
-            ARCHAMP merupakan platform manajemen turnamen
-            e-sports yang membantu mengelola kompetisi,
-            kategori pertandingan, jadwal, hingga hasil
-            pertandingan dalam satu tempat.
+            ARCHAMP merupakan platform informasi turnamen e-sports
+    yang memudahkan kamu menemukan kompetisi, melihat jadwal
+    pertandingan, dan mengikuti hasil pertandingan dalam satu tempat.
         </p>
 
+        <br>
         <div class="hero-actions">
             <a href="{{ route('turnamen.index') }}" class="home-btn home-btn-primary">
-                Lihat Turnamen &nbsp; →
-            </a>
-
-            <a href="{{ route('games.index') }}" class="home-btn home-btn-secondary">
-                Daftar Game
+                Daftar Turnamen Sekarang! &nbsp; →
             </a>
         </div>
 
@@ -527,223 +288,78 @@
     <section class="home-section" id="fitur">
 
         <div class="section-label">
-            FITUR ARCHAMP
+            JELAJAHI ARCHAMP
         </div>
 
-        <h2>Kelola Turnamen Lebih Mudah</h2>
+        <h2>Temukan Informasi Kompetisi</h2>
 
         <p class="section-description">
-            Semua kebutuhan pengelolaan kompetisi e-sports
-            dapat dilakukan secara lebih terstruktur melalui
-            satu platform.
+            Dapatkan informasi seputar turnamen e-sports,
+        jadwal pertandingan, dan hasil kompetisi dengan mudah.
         </p>
 
     </section>
 
-    <div class="feature-grid">
 
-        <div class="feature-card">
-            <div class="feature-icon">🏆</div>
+<div class="feature-grid">
 
-            <h3>Manajemen Kompetisi</h3>
-
-            <p>
-                Kelola kategori kompetisi dan informasi
-                turnamen agar penyelenggaraan pertandingan
-                menjadi lebih terorganisir.
-            </p>
+    {{-- KARTU TURNAMEN --}}
+    <a href="{{ route('guest.turnamen') }}" class="feature-card">
+        <div class="feature-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/>
+                <path d="M8 6H5v2a4 4 0 0 0 4 4"/>
+                <path d="M16 6h3v2a4 4 0 0 1-4 4"/>
+                <path d="M12 13v4"/>
+                <path d="M9 17h6"/>
+                <path d="M8 21h8"/>
+            </svg>
         </div>
 
-        <div class="feature-card">
-            <div class="feature-icon">📅</div>
-
-            <h3>Jadwal Pertandingan</h3>
-
-            <p>
-                Atur dan pantau jadwal pertandingan
-                sehingga peserta dapat mengetahui
-                informasi waktu kompetisi.
-            </p>
-        </div>
-
-        <div class="feature-card">
-            <div class="feature-icon">📊</div>
-
-            <h3>Hasil Pertandingan</h3>
-
-            <p>
-                Informasikan hasil pertandingan agar
-                perkembangan kompetisi dapat dipantau
-                dengan lebih mudah.
-            </p>
-        </div>
-
-    </div>
-
-
-    {{-- DAFTAR GAME SECTION --}}
-    <section class="home-section" id="games">
-
-        <div class="section-label">
-            SUPPORTED GAMES
-        </div>
-
-        <h2>Daftar Game E-Sports</h2>
-
-        <p class="section-description">
-            Cabang game kompetitif yang tersedia dan dipertandingkan di platform ARCHAMP.
+        <h3>Jelajahi Turnamen</h3>
+        <p>
+            Temukan berbagai turnamen e-sports dan informasi
+            kompetisi yang sedang atau akan berlangsung.
         </p>
+    </a>
 
-    </section>
-
-    <div class="game-grid">
-        @forelse ($games as $game)
-            <div class="game-card">
-                @if (!empty($game->image))
-                    <img src="{{ asset('storage/' . $game->image) }}" alt="{{ $game->name }}" class="game-thumb">
-                @else
-                    <div class="game-thumb">
-                        <i data-lucide="gamepad-2" style="width: 36px; height: 36px;"></i>
-                    </div>
-                @endif
-
-                <div class="game-body">
-                    <span class="game-genre">{{ $game->genre ?? 'Esports' }}</span>
-                    <h3>{{ $game->nama_game ?? $game->name }}</h3>
-                    <p>{{ Str::limit($game->deskripsi ?? $game->description ?? 'Kompetisi resmi untuk cabang game ini.', 85) }}</p>
-                </div>
-            </div>
-        @empty
-            <div class="empty-state">
-                Belum ada data game yang ditambahkan.
-            </div>
-        @endforelse
-    </div>
-
-
-    {{-- KATEGORI KOMPETISI SECTION --}}
-    <section class="home-section" id="kategori">
-
-        <div class="section-label">
-            COMPETITION CATEGORIES
+    {{-- KARTU JADWAL --}}
+    <a href="{{ route('guest.jadwal') }}" class="feature-card">
+        <div class="feature-icon">
+            <svg viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M16 3v4M8 3v4M3 10h18"/>
+                <path d="M8 14h2M14 14h2M8 17h2"/>
+            </svg>
         </div>
 
-        <h2>Kategori Kompetisi</h2>
-
-        <p class="section-description">
-            Format dan tingkatan kompetisi yang dapat diikuti oleh tim maupun pemain individu.
+        <h3>Jadwal Pertandingan</h3>
+        <p>
+            Lihat jadwal pertandingan agar kamu tidak
+            melewatkan keseruan setiap kompetisi.
         </p>
+    </a>
 
-    </section>
-
-    <div class="category-grid">
-        @forelse ($categories ?? [] as $category)
-            <div class="category-card">
-                <span class="category-badge">
-                    {{ $category->game->nama_game ?? ($category->game->name ?? 'Semua Game') }}
-                </span>
-                <h3>{{ $category->nama_kategori ?? ($category->name ?? 'Kategori Kompetisi') }}</h3>
-                <p>{{ $category->deskripsi ?? ($category->description ?? 'Kategori pertandingan resmi dengan sistem kompetisi terstruktur.') }}</p>
-            </div>
-        @empty
-            <div class="empty-state">
-                Belum ada data kategori kompetisi yang tersedia.
-            </div>
-        @endforelse
-    </div>
-
-
-    {{-- DATA TURNAMEN SECTION --}}
-    <section class="home-section" id="turnamen">
-
-        <div class="section-label">
-            TOURNAMENTS
+    {{-- KARTU HASIL --}}
+    <a href="{{ route('guest.hasil') }}" class="feature-card">
+        <div class="feature-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M4 19V5"/>
+                <path d="M4 19h17"/>
+                <rect x="7" y="11" width="3" height="5" rx="1"/>
+                <rect x="13" y="7" width="3" height="9" rx="1"/>
+                <rect x="19" y="3" width="3" height="13" rx="1"/>
+            </svg>
         </div>
 
-        <h2>Daftar Turnamen</h2>
-
-        <p class="section-description">
-            Informasi turnamen aktif, jadwal pelaksanaan, dan detail kompetisi yang sedang berlangsung.
+        <h3>Hasil Pertandingan</h3>
+        <p>
+            Ketahui hasil pertandingan dan pantau perkembangan
+            kompetisi dari setiap turnamen.
         </p>
+    </a>
 
-    </section>
-
-    <div class="tournament-grid">
-        @forelse ($tournaments ?? [] as $tournament)
-            <div class="tournament-card">
-                <div>
-                    <div class="tournament-header">
-                        <span class="tournament-game">
-                            {{ $tournament->kategoriKompetisi->game->nama_game ?? ($tournament->kategoriKompetisi->game->name ?? 'Esports') }}
-                        </span>
-
-                        @php
-                            $status = strtolower($tournament->status ?? 'dibuka');
-                            $statusClass = match($status) {
-                                'dibuka' => 'status-open',
-                                'berlangsung' => 'status-ongoing',
-                                default => 'status-finished',
-                            };
-                        @endphp
-                        <span class="tournament-status {{ $statusClass }}">
-                            {{ ucfirst($tournament->status ?? 'Dibuka') }}
-                        </span>
-                    </div>
-
-                    <h3>{{ $tournament->nama_turnamen }}</h3>
-
-                    <ul class="tournament-meta">
-                        <li>
-                            <i data-lucide="layers"></i>
-                            <span>
-                                Kategori:
-                                <strong>
-                                    {{ $tournament->kategoriKompetisi->nama_kategori ?? ($tournament->kategoriKompetisi->name ?? '-') }}
-                                </strong>
-                            </span>
-                        </li>
-
-                        @if ($tournament->tanggal_mulai)
-                            <li>
-                                <i data-lucide="calendar"></i>
-                                <span>Mulai: {{ $tournament->tanggal_mulai->translatedFormat('d M Y') }}</span>
-                            </li>
-                        @endif
-
-                        @if (!is_null($tournament->kuota_peserta))
-                            <li>
-                                <i data-lucide="users"></i>
-                                <span>Kuota: <strong>{{ $tournament->kuota_peserta }} Peserta</strong></span>
-                            </li>
-                        @endif
-
-                        @if (!is_null($tournament->biaya_pendaftaran))
-                            <li>
-                                <i data-lucide="ticket"></i>
-                                <span>
-                                    Biaya:
-                                    <strong>
-                                        {{ (float) $tournament->biaya_pendaftaran == 0
-                                            ? 'Gratis'
-                                            : 'Rp ' . number_format($tournament->biaya_pendaftaran, 0, ',', '.') }}
-                                    </strong>
-                                </span>
-                            </li>
-                        @endif
-                    </ul>
-                </div>
-
-                <a href="{{ route('turnamen.index') }}" class="tournament-btn">
-                    Lihat Detail & Jadwal
-                </a>
-            </div>
-        @empty
-            <div class="empty-state">
-                Belum ada turnamen yang dipublikasikan saat ini.
-            </div>
-        @endforelse
-    </div>
-
+</div>
 
     {{-- ABOUT SECTION --}}
     <section class="about-section" id="tentang">
@@ -755,11 +371,11 @@
         <h2>Tentang ARCHAMP</h2>
 
         <p>
-            ARCHAMP hadir sebagai platform untuk mendukung
-            pengelolaan turnamen e-sports. Dengan sistem
-            pengelolaan yang terstruktur, ARCHAMP membantu
-            panitia dalam mengatur kompetisi dan memudahkan
-            peserta memperoleh informasi pertandingan.
+            ARCHAMP hadir sebagai platform informasi dan pengelolaan
+            turnamen e-sports. Melalui ARCHAMP, pengunjung dapat
+            menemukan informasi kompetisi, peserta dapat memantau
+            jadwal pertandingan, dan panitia dapat menyelenggarakan
+            turnamen dengan lebih terstruktur.
         </p>
 
     </section>
@@ -767,7 +383,7 @@
 
     {{-- FOOTER --}}
     <footer class="home-footer">
-        © {{ date('Y') }} ARCHAMP. All Rights Reserved.
+        ┬® {{ date('Y') }} ARCHAMP. All Rights Reserved.
     </footer>
 
 </div>

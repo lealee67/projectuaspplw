@@ -237,18 +237,6 @@
 
         <div class="dashboard-card">
             <div class="card-icon">
-                <i data-lucide="trophy"></i>
-            </div>
-            <h3>Kelola Turnamen</h3>
-            <p>
-                Atur informasi dan pengelolaan
-                turnamen e-sports.
-            </p>
-            <a href="{{ route('turnamen.index') }}" class="card-link">Kelola Turnamen →</a>
-        </div>
-
-        <div class="dashboard-card">
-            <div class="card-icon">
                 <i data-lucide="list-checks"></i>
             </div>
             <h3>Verifikasi Pendaftaran</h3>
@@ -257,6 +245,18 @@
                 peserta yang mengikuti kompetisi.
             </p>
             <a href="{{ route('verifikasi-pendaftaran.index') }}" class="card-link">Lihat Pendaftaran →</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="trophy"></i>
+            </div>
+            <h3>Kelola Turnamen</h3>
+            <p>
+                Atur informasi dan pengelolaan
+                turnamen e-sports.
+            </p>
+            <a href="{{ route('turnamen.index') }}" class="card-link">Kelola Turnamen →</a>
         </div>
 
         <div class="dashboard-card">
@@ -285,6 +285,18 @@
 
         <div class="dashboard-card">
             <div class="card-icon">
+                <i data-lucide="award"></i>
+            </div>
+            <h3>Penetapan Juara</h3>
+            <p>
+                Tetapkan pemenang dan peringkat
+                dari turnamen yang telah selesai.
+            </p>
+            <a href="{{ route('penetapan-juara.index') }}" class="card-link">Tetapkan Juara →</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">
                 <i data-lucide="file-text"></i>
             </div>
             <h3>Laporan Rekapitulasi</h3>
@@ -295,46 +307,6 @@
         </div>
 
     </div>
-
-    {{-- QUICK ACCESS --}}
-    <section class="quick-access">
-
-        <h2 class="dashboard-section-title">
-            Akses Cepat
-        </h2>
-
-        <div class="quick-list">
-
-            <a href="{{ route('kategori-kompetisi.index') }}"
-               class="quick-item">
-                <span class="quick-icon">
-                    <i data-lucide="swords"></i>
-                </span>
-                <span>Kategori Kompetisi</span>
-            </a>
-
-            <a href="{{ route('turnamen.index') }}" class="quick-item">
-                <span class="quick-icon">
-                    <i data-lucide="trophy"></i>
-                </span>
-                <span>Jadwal Pertandingan</span>
-            </a>
-
-            <a href="{{ route('laporan.index') }}" class="quick-item">
-                <span class="quick-icon">
-                    <i data-lucide="file-bar-chart"></i>
-                </span>
-                <span>Hasil Pertandingan</span>
-            </a>
-
-            <a href="{{ route('games.index') }}" class="quick-item">
-                <span class="quick-icon">
-                    <i data-lucide="gamepad-2"></i>
-                </span>
-                <span>Kelola Game</span>
-            </a>
-
-        </div>
 
     </section>
 

@@ -329,8 +329,13 @@
                 $game = $kategori->game ?? null;
                 $peserta1 = $hasil->jadwalPertandingan?->peserta1;
                 $peserta2 = $hasil->jadwalPertandingan?->peserta2;
-                $namaPeserta1 = $peserta1->nama_tim ?? 'Peserta 1';
-                $namaPeserta2 = $peserta2->nama_tim ?? 'Peserta 2';
+                $namaPeserta1 = $peserta1?->nama_tim
+                    ?? $peserta1?->detailPendaftaran?->first()?->nama_anggota
+                    ?? 'Peserta 1';
+
+                $namaPeserta2 = $peserta2?->nama_tim
+                    ?? $peserta2?->detailPendaftaran?->first()?->nama_anggota
+                    ?? 'Peserta 2';
 
                 $pemenangObj = $hasil->pemenang;
 

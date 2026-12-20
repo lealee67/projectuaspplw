@@ -30,8 +30,9 @@ class PendaftaranController extends Controller
             'nama_tim' => 'nullable|string|max:100',
             'anggota' => 'required|array|min:1',
             'anggota.*.nama_anggota' => 'required|string|max:100',
-            'anggota.*.identitas_anggota' => 'required|string|max:100',
-            'anggota.*.posisi' => 'nullable|string|max:50',
+            'anggota.*.identitas_anggota' => ['required', 'string','regex:/^[0-9]{8,16}$/'],
+            'anggota.*.posisi' => 'nullable|string|max:50'], [
+            'anggota.*.identitas_anggota.regex' => 'Nomor identitas harus terdiri dari minimal 8 dan maksimal 16 digit angka.',
         ]);
 
         $pilihanTurnamen = Turnamen::with('kategoriKompetisi')->findOrFail($validated['turnamen_id']);
@@ -85,8 +86,33 @@ class PendaftaranController extends Controller
 
         // simpan pendaftaran dan anggota
         DB::transaction(function () use ($validated, $pilihanTurnamen) {
+            $turnamen = Turnamen::where('id', $pilihanTurnamen->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+                if ($turnamen->status !== 'dibuka') {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'turnamen_id' => 'Turnamen sudah tidak dibuka.',
+                    ]);
+                }
+
+            $jumlahPendaftar = $turnamen->pendaftaran()
+                ->where('status', 'terdaftar')
+                ->when($turnamen->biaya_pendaftaran > 0, function ($q) {
+                        $q->whereHas('pembayaran', function ($p) {
+                            $p->where('status', 'lunas');
+                        });
+                })
+                ->count();
+
+                if ($jumlahPendaftar >= $turnamen->kuota_peserta) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'turnamen_id' => 'Maaf, kuota turnamen sudah penuh.',
+                    ]);
+                }
+
             $pendaftaran = Pendaftaran::create([
-                'turnamen_id' => $pilihanTurnamen->id,
+                'turnamen_id' => $turnamen->id,
                 'user_id' => Auth::id(),
                 'nama_tim' => $validated['nama_tim'] ?? null,
                 'status' => 'menunggu',
@@ -123,16 +149,16 @@ class PendaftaranController extends Controller
         ->count();
 
     $perluBayarCount = $semuaPendaftaran->filter(function ($p) {
-        return $p->status === 'diterima'
+        return $p->status === 'menunggu pembayaran'
             && $p->turnamen->biaya_pendaftaran > 0
             && !$p->pembayaran;
     })->count();
 
     $selesaiCount = $semuaPendaftaran->filter(function ($p) {
-        return $p->status === 'diterima'
+        return $p->status === 'terdaftar'
             && (
                 $p->turnamen->biaya_pendaftaran <= 0
-                || $p->pembayaran
+                || ($p->pembayaran && $p->pembayaran->status === 'lunas')
             );
     })->count();
 
@@ -141,17 +167,19 @@ class PendaftaranController extends Controller
         if ($filter === 'menunggu') {
             $query->where('status', 'menunggu');
         } elseif ($filter === 'perlu-dibayar') {
-            $query->where('status', 'diterima')
+            $query->where('status', 'menunggu pembayaran')
                 ->whereHas('turnamen', function ($q) {
                     $q->where('biaya_pendaftaran', '>', 0);
                 })
                 ->whereDoesntHave('pembayaran');
         } elseif ($filter === 'selesai') {
-            $query->where('status', 'diterima')
+            $query->where('status', 'terdaftar')
                 ->where(function ($q) {
                     $q->whereHas('turnamen', function ($subQuery) {
                         $subQuery->where('biaya_pendaftaran', '<=', 0);
-                    })->orWhereHas('pembayaran');
+                    })->orWhereHas('pembayaran', function ($subQuery) {
+                        $subQuery->where('status', 'lunas');
+                    });
                 });
         }
 

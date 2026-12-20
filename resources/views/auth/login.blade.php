@@ -1,4 +1,4 @@
-﻿
+
 @extends('layouts.app')
 
 @section('title', 'Login - ARCHAMP')
@@ -166,6 +166,14 @@
         color: #C58B1B;
     }
 
+    .regis-success {
+            color: #247A43;
+            font-size: 14px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
     @media (max-width: 480px) {
         .login-page {
             padding: 35px 16px;
@@ -184,7 +192,16 @@
 
 @section('content')
 <div class="login-page">
-    <div class="login-card">
+    <div style="width: 100%; max-width: 450px;">
+
+        @if (session('regis.success'))
+            <div class="regis-success">
+                <i class="fas fa-check-circle"></i>
+                {{ session('regis.success') }}
+            </div>
+        @endif
+
+        <div class="login-card">
 
         <div class="login-heading">
             <h1>Selamat Datang!</h1>
@@ -264,7 +281,8 @@
             Belum punya akun?
             <a href="{{ route('register') }}">Daftar sekarang</a>
         </div>
-
+        
+        </div>
     </div>
 </div>
 @endsection

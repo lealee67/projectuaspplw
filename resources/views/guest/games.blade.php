@@ -51,13 +51,13 @@
         border: 1px solid #E8ECF2;
         border-radius: 15px;
         padding: 28px;
-        transition: 0.25s;
+        transition: 0.25s ease, box-shadow 0.25s ease;;
     }
 
     .game-card:hover {
-        transform:none;
+        transform: translateY(-6px) scale(1.03);
         border-color: #e8ecf2;
-        box-shadow: none;
+        box-shadow: 0 12px 28px rgba(23, 54, 93, 0.12);;
     }
 
     .game-card-top {
@@ -68,20 +68,15 @@
     }
 
     .game-icon {
-        width: 72px;
-        height: 72px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #EDF2F8;
-        border-radius: 12px;
-        overflow: hidden;
-    }
-
-    .game-icon img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFF5DE;
+    color: #C18A1D;
+    border-radius: 12px;
+    font-size: 32px;
     }
 
     .game-status {
@@ -173,17 +168,8 @@
 
                 <div class="game-card-top">
                     <div class="game-icon">
-    @if ($game->nama_game == 'Mobile Legends')
-        <img src="{{ asset('images/games/mobile-legends.jpg') }}"
-             alt="Mobile Legends">
-    @elseif ($game->nama_game == 'Roblox')
-        <img src="{{ asset('images/games/roblox.jpg') }}"
-             alt="Roblox">
-    @elseif ($game->nama_game == 'Valorant')
-        <img src="{{ asset('images/games/valorant.jpg') }}"
-             alt="Valorant">
-    @endif
-</div>
+                        <i data-lucide="gamepad-2"></i>
+                    </div>
                 </div>
 
                 <h3>{{ $game->nama_game }}</h3>

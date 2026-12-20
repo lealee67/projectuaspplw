@@ -300,7 +300,7 @@
             @forelse ($pendaftaranSaya as $row)
                 @php
                     $hasRank = !empty($row->peringkat);
-                    $isAccepted = ($row->status_pendaftaran ?? '') === 'diterima';
+                    $isAccepted = ($row->status_pendaftaran ?? '') === 'terdaftar';
                 @endphp
 
                 <div class="plap-item-card {{ $hasRank ? 'is-winner' : '' }}">

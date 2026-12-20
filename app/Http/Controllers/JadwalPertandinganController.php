@@ -36,7 +36,15 @@ class JadwalPertandinganController extends Controller
             'rounds'         => $turnamen ? $this->bracket->rondePerTurnamen($turnamen->id) : collect(),
             'jumlahDiterima' => $turnamen
                 ? Pendaftaran::where('turnamen_id', $turnamen->id)
-                    ->where('status', BracketService::STATUS_DITERIMA)->count()
+                    ->where('status', BracketService::STATUS_TERDAFTAR)
+                    ->where(function ($query) use ($turnamen) {
+                        $query->whereHas('turnamen', function ($q) {
+                            $q->where('biaya_pendaftaran', '<=', 0);
+                        })->orWhereHas('pembayaran', function ($q) {
+                            $q->where('status', 'lunas');
+                        });
+                    })
+                    ->count()
                 : 0,
         ]);
     }
@@ -159,5 +167,16 @@ class JadwalPertandinganController extends Controller
         $schedules = $query->latest()->paginate(9)->withQueryString();
 
         return view('peserta.jadwal.index', compact('schedules', 'tournaments'));
+    }
+
+    public function guestIndex(Request $request)
+    {
+         $schedules = JadwalPertandingan::with([
+        'turnamen.kategoriKompetisi.game',
+        ])
+            ->latest()
+            ->paginate(9);
+
+    return view('guest.jadwal-pertandingan', compact('schedules'));
     }
 }

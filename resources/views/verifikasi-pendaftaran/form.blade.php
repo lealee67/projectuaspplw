@@ -5,24 +5,24 @@
 
     <div class="vp-choice">
         <label>
-            <input type="radio" name="keputusan" value="diterima"
-                   @checked(old('keputusan') === 'diterima') @disabled($penuh)>
+            <input type="radio" name="status" value="terdaftar"
+                   @checked(old('status') === 'terdaftar') @disabled($penuh)>
             <span class="terima">Terima</span>
         </label>
         <label>
-            <input type="radio" name="keputusan" value="ditolak"
-                   @checked(old('keputusan') === 'ditolak')>
+            <input type="radio" name="status" value="ditolak"
+                   @checked(old('status') === 'ditolak')>
             <span class="tolak">Tolak</span>
         </label>
     </div>
-    @error('keputusan') <div class="vp-error">{{ $message }}</div> @enderror
+    @error('status') <div class="vp-error">{{ $message }}</div> @enderror
 
     <div class="vp-field">
-        <label for="catatan">Catatan <small>(wajib jika ditolak)</small></label>
-        <textarea name="catatan" id="catatan" rows="4" maxlength="500"
-                  class="{{ $errors->has('catatan') ? 'invalid' : '' }}"
-                  placeholder="Contoh: nomor identitas anggota 2 tidak valid.">{{ old('catatan') }}</textarea>
-        @error('catatan') <div class="vp-error">{{ $message }}</div> @enderror
+       <label for="alasan_penolakan">Alasan Penolakan <small>(wajib jika ditolak)</small></label>
+        <textarea name="alasan_penolakan" id="alasan_penolakan"
+                  class="{{ $errors->has('alasan_penolakan') ? 'invalid' : '' }}"
+                  placeholder="Contoh: nomor identitas anggota 2 tidak valid.">{{ old('alasan_penolakan') }}</textarea>
+        @error('alasan_penolakan') <div class="vp-error">{{ $message }}</div> @enderror
     </div>
 
     <div style="margin-top: 16px;">

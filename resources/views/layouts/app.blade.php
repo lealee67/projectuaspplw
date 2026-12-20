@@ -195,8 +195,30 @@
             border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
-            justify-content: flex-end;
+            justify-content: space-between;
             padding: 0 35px;
+        }
+
+        .sidebar-toggle {
+            border: none;
+            background: transparent;
+            color: var(--navy);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .sidebar {
+            transition: width 0.3s ease, padding 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .app-layout.sidebar-collapsed .sidebar {
+            width: 0;
+            min-width: 0;
+            padding-left: 0;
+            padding-right: 0;
+            overflow: hidden;
         }
 
         .user-info {
@@ -236,6 +258,8 @@
         .guest-main {
             min-height: calc(100vh - 76px);
         }
+
+
 
         /* RESPONSIVE */
 
@@ -316,10 +340,10 @@
 
         <div class="guest-menu">
             <a href="/">Beranda</a>
-            <a href="{{ route('guest.games') }}">Games</a>
-            <a href="{{ route('guest.turnamen') }}">Turnamen</a>
-            <a href="/#tentang">Tentang</a>
             <a href="/#fitur">Fitur</a>
+            <a href="/#tentang">Tentang</a>
+            <a href="{{ route('guest.games') }}">Games</a>
+
 
             @if (Route::has('login'))
                 <a href="{{ route('login') }}" class="login-btn">Masuk</a>
@@ -358,7 +382,7 @@
                 </a>
 
                 <a href="{{ route('kategori-kompetisi.index') }}" class="{{ request()->routeIs('kategori-kompetisi.*') ? 'active' : '' }}">
-                    
+
                     <i data-lucide="swords" class="nav-icon"></i>
                     <span>Kategori Kompetisi</span>
                 </a>
@@ -430,7 +454,7 @@
 
                 <a href="{{ route('peserta.penetapan-juara.index') }}" class="{{ request()->routeIs('peserta.penetapan-juara.*') ? 'active' : '' }}">
                     <i data-lucide="award" class="nav-icon"></i>
-                    <span>Penetapan Juara</span>
+                    <span>Daftar Juara</span>
                 </a>
 
             @endif
@@ -450,6 +474,13 @@
         <div class="main-wrapper">
 
             <header class="topbar">
+                <button type="button"
+                        class="sidebar-toggle"
+                        onclick="document.querySelector('.app-layout').classList.toggle('sidebar-collapsed')"
+                        aria-label="Buka atau tutup sidebar">
+                    &#9776;
+                </button>
+
                 <div class="user-info">
                     <div class="user-avatar">
                         {{ strtoupper(substr(Auth::user()->nama ?? 'U', 0, 1)) }}

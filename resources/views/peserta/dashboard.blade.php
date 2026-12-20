@@ -240,15 +240,43 @@
 
         <div class="dashboard-card">
             <div class="card-icon">
-                <i data-lucide="file-bar-chart"></i>
+                <i data-lucide="flag"></i>
             </div>
             <h3>Hasil Pertandingan</h3>
             <p>
                 Pantau hasil pertandingan dan
                 perkembangan kompetisi.
             </p>
-            <a href="#" class="card-link">
+            <a href="{{ route('peserta.hasil.index') }}" class="card-link">
                 Lihat Hasil →
+            </a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="gamepad2"></i>
+            </div>
+            <h3>Daftar Game</h3>
+            <p>
+                Lihat daftar game yang dipertandingkan
+                dalam berbagai turnamen e-sports.
+            </p>
+            <a href="{{ route('peserta.games.index') }}" class="card-link">
+                Lihat Games →
+            </a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i data-lucide="swords"></i>
+            </div>
+            <h3>Kategori Kompetisi</h3>
+            <p>
+                Lihat berbagai kategori kompetisi
+                yang tersedia dalam platform ini.
+            </p>
+            <a href="{{ route('peserta.kategori.index') }}" class="card-link">
+                Lihat Kategori →
             </a>
         </div>
 
@@ -261,7 +289,7 @@
                 Lihat informasi pemenang dan
                 peringkat dari turnamen yang telah selesai.
             </p>
-            <a href="#" class="card-link">
+            <a href="{{ route('peserta.penetapan-juara.index') }}" class="card-link">
                 Lihat Daftar Juara →
             </a>
         </div>

@@ -181,9 +181,11 @@
                     <th>Status</th>
                     <td>:
                         @if ($pendaftaran->status == 'menunggu')
-                            <span class="badge-soft badge-soft-warning">Menunggu</span>
-                        @elseif ($pendaftaran->status == 'diterima')
-                            <span class="badge-soft badge-soft-success">Diterima</span>
+                            <span class="badge-soft badge-soft-warning">Menunggu Verifikasi</span>
+                        @elseif ($pendaftaran->status == 'terdaftar')
+                            <span class="badge-soft badge-soft-success">Terdaftar</span>
+                        @elseif ($pendaftaran->status == 'menunggu pembayaran')
+                            <span class="badge-soft badge-soft-warning">Menunggu Pembayaran</span>
                         @elseif ($pendaftaran->status == 'ditolak')
                             <span class="badge-soft badge-soft-danger">Ditolak</span>
                         @else
@@ -200,6 +202,33 @@
             </table>
         </div>
     </div>
+
+    {{-- Bukti Pembayaran --}}
+    @if ($pendaftaran->pembayaran && $pendaftaran->pembayaran->bukti_pembayaran)
+    <p class="mb-2">
+        Status Pembayaran:
+        <strong>{{ ucfirst($pendaftaran->pembayaran->status) }}</strong>
+    </p>
+
+        @if ($buktiPembayaranUrl)
+            <a href="{{ $buktiPembayaranUrl }}" target="_blank">
+                <img
+                    src="{{ $buktiPembayaranUrl }}"
+                    alt="Bukti Pembayaran"
+                    class="img-fluid rounded border"
+                    style="max-width: 400px;"
+                >
+            </a>
+         @else
+        <p class="text-danger">
+            Gambar bukti pembayaran gagal dimuat.
+        </p>
+        @endif
+        @else
+    <p class="text-muted mb-0">
+        Peserta belum mengunggah bukti pembayaran.
+    </p>
+    @endif
 
     {{-- Data Anggota --}}
     <div class="archamp-card shadow-sm mb-4">
@@ -250,7 +279,7 @@
 
             <div class="card-body p-4">
                 <p class="text-muted mb-3" style="font-size: 0.925rem;">
-                    Apakah pendaftaran ini akan diterima atau ditolak?
+                    Apakah pendaftaran ini akan disetujui atau ditolak?
                 </p>
 
                 <div class="d-flex flex-wrap gap-2">
@@ -260,7 +289,7 @@
                           onsubmit="return confirm('Terima pendaftaran ini?')">
                         @csrf
                         @method('PATCH')
-                        <input type="hidden" name="status" value="diterima">
+                        <input type="hidden" name="status" value="terdaftar">
 
                         <button type="submit" class="btn btn-soft-accept">
                             Terima Pendaftaran

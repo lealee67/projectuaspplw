@@ -770,6 +770,11 @@
                                                 class="form-control"
                                                 value="{{ $anggota['identitas_anggota'] ?? '' }}"
                                                 placeholder="Masukkan nomor identitas"
+                                                inputmode="numeric"
+                                                pattern="[0-9]{1,16}"
+                                                minlength="8"
+                                                maxlength="16"
+                                                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 16)"
                                                 required>
                                         </div>
 
