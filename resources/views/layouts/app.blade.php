@@ -195,8 +195,30 @@
             border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
-            justify-content: flex-end;
+            justify-content: space-between;
             padding: 0 35px;
+        }
+
+        .sidebar-toggle {
+            border: none;
+            background: transparent;
+            color: var(--navy);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .sidebar {
+            transition: width 0.3s ease, padding 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .app-layout.sidebar-collapsed .sidebar {
+            width: 0;
+            min-width: 0;
+            padding-left: 0;
+            padding-right: 0;
+            overflow: hidden;
         }
 
         .user-info {
@@ -452,6 +474,13 @@
         <div class="main-wrapper">
 
             <header class="topbar">
+                <button type="button"
+                        class="sidebar-toggle"
+                        onclick="document.querySelector('.app-layout').classList.toggle('sidebar-collapsed')"
+                        aria-label="Buka atau tutup sidebar">
+                    &#9776;
+                </button>
+
                 <div class="user-info">
                     <div class="user-avatar">
                         {{ strtoupper(substr(Auth::user()->nama ?? 'U', 0, 1)) }}
