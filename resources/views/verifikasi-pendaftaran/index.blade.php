@@ -176,6 +176,6 @@
             </table>
         </div>
     </div>
-
+@include('components.pagination', ['paginator' => $pendaftaran])
 </div>
 @endsection
