@@ -268,12 +268,6 @@
         font-size: 14px;
     }
 
-    .pagination-wrap {
-        margin-top: 20px;
-        display: flex;
-        justify-content: flex-end;
-    }
-
     @media (max-width: 992px) {
         .hsl-grid {
             grid-template-columns: repeat(2, 1fr);
@@ -410,10 +404,6 @@
         @endforelse
     </div>
 
-    @if (method_exists($results, 'links'))
-        <div class="pagination-wrap">
-            {{ $results->links() }}
-        </div>
-    @endif
+    @include('components.pagination', ['paginator' => $results])
 </div>
 @endsection

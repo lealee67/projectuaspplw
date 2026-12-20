@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Turnamen - ARCHAMP')
 
@@ -48,7 +48,7 @@
                 $persen = min(100, round($t->peserta_diterima_count / $kuota * 100));
                 $penuh  = $t->peserta_diterima_count >= $t->kuota_peserta;
                 $format = ($kat && $kat->maksimal_anggota > 1)
-                    ? 'Tim, ' . $kat->minimal_anggota . '–' . $kat->maksimal_anggota . ' anggota'
+                    ? 'Tim, ' . $kat->minimal_anggota . 'â€“' . $kat->maksimal_anggota . ' anggota'
                     : 'Individu';
                 [$kelasStatus, $teksStatus] = $badge[$t->status] ?? ['done', ucfirst($t->status)];
                 $mulai   = $t->tanggal_mulai->locale('id');
@@ -76,7 +76,7 @@
                             <span>{{ $mulai->isoFormat('MMM') }}</span>
                         </div>
                         <div class="kp-date-text">
-                            <strong>{{ $mulai->isoFormat('D MMM') }} – {{ $selesai->isoFormat('D MMM YYYY') }}</strong>
+                            <strong>{{ $mulai->isoFormat('D MMM') }} â€“ {{ $selesai->isoFormat('D MMM YYYY') }}</strong>
                             <small>Tanggal pelaksanaan</small>
                         </div>
                     </div>
@@ -121,6 +121,6 @@
         @endforelse
     </div>
 
-    <div class="mt-4">{{ $turnamen->links('pagination::bootstrap-5') }}</div>
+    @include('components.pagination', ['paginator' => $turnamen])
 </div>
 @endsection

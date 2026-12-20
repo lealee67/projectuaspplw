@@ -180,66 +180,67 @@
         <p>Lihat rekap skor akhir dan pemenang pertandingan turnamen ARCHAMP.</p>
     </div>
 
-    <div class="hasil-grid">
-        @forelse($hasil as $item)
-            <div class="hasil-card">
+    <div class="info-card">
 
-                <div class="hasil-card-top">
-                    <span class="game-badge">
-                        {{ $item->turnamen?->kategoriKompetisi?->game?->nama_game ?? 'Game' }}
-                    </span>
+        <div class="info-card-title">
+            Daftar Hasil Pertandingan
+        </div>
 
-                    <span class="status-badge">Selesai</span>
-                </div>
+        <div class="info-table-wrapper">
+            <table class="info-table">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Turnamen</th>
+                        <th>Peserta 1</th>
+                        <th>Skor</th>
+                        <th>Peserta 2</th>
+                        <th>Pemenang</th>
+                    </tr>
+                </thead>
 
-                <div class="nama-turnamen">
-                    {{ $item->turnamen?->nama_turnamen ?? '-' }}
-                </div>
+                <tbody>
+                    @forelse($hasil as $item)
+                        <tr>
+                            <td class="nomor">{{ $hasil->firstItem() + $loop->index }}</td>
 
-                <div class="kategori">
-                    {{ $item->turnamen?->kategoriKompetisi?->nama_kategori ?? '-' }}
-                </div>
+                            <td class="nama-turnamen">
+                                {{ $item->turnamen->nama_turnamen ?? '-' }}
+                            </td>
 
-                <div class="pemenang-box">
-                    <div class="pemenang-label">Pemenang</div>
-                    <div class="pemenang-nama">
-                        {{ $item->pemenang?->nama_tim ?? '-' }}
-                    </div>
-                </div>
+                            <td class="nama-peserta">
+                                {{ $item->jadwalPertandingan?->peserta1?->nama_tim ?? '-' }}
+                            </td>
 
-                <div class="skor-box">
-                    <div>
-                        <div class="peserta-nama">
-                            {{ $item->jadwalPertandingan?->peserta1?->nama_tim ?? '-' }}
-                        </div>
-                        <div class="peserta-skor">
-                            {{ $item->skor_peserta_1 }}
-                        </div>
-                    </div>
+                            <td class="skor">
+                                {{ $item->skor_peserta_1 }}
+                                :
+                                {{ $item->skor_peserta_2 }}
+                            </td>
 
-                    <div class="vs">VS</div>
+                            <td class="nama-peserta">
+                                {{ $item->jadwalPertandingan?->peserta2?->nama_tim ?? '-' }}
+                            </td>
 
-                    <div>
-                        <div class="peserta-nama">
-                            {{ $item->jadwalPertandingan?->peserta2?->nama_tim ?? '-' }}
-                        </div>
-                        <div class="peserta-skor">
-                            {{ $item->skor_peserta_2 }}
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        @empty
-            <div class="empty-hasil">
-                Belum ada hasil pertandingan yang tersedia.
-            </div>
-        @endforelse
-    </div>
-
-    <div class="hasil-pagination">
-        {{ $hasil->links() }}
+                            <td>
+                                <span class="badge-pemenang">
+                                    {{ $item->pemenang->nama_tim ?? '-' }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="empty-info">
+                                Belum ada hasil pertandingan yang tersedia.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @include('components.pagination', ['paginator' => $hasil])
     </div>
 
 </div>
 @endsection
+
