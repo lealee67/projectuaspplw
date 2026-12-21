@@ -36,59 +36,6 @@
         margin-bottom: 0;
     }
 
-    .hsl-filter-form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-bottom: 24px;
-        background: var(--white);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 14px 16px;
-    }
-
-    .hsl-select,
-    .hsl-input {
-        padding: 9px 13px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        font-size: 13px;
-        background: #F9FBFD;
-        color: var(--text);
-    }
-
-    .hsl-input {
-        min-width: 210px;
-        flex: 1;
-    }
-
-    .hsl-btn {
-        background: var(--navy);
-        color: var(--white);
-        border: none;
-        border-radius: 8px;
-        padding: 9px 16px;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-    .hsl-btn:hover {
-        background: var(--navy-dark);
-        color: var(--gold);
-    }
-
-    .hsl-btn-reset {
-        background: #EEF2F7;
-        color: var(--navy);
-        border-radius: 8px;
-        padding: 9px 14px;
-        font-size: 13px;
-        font-weight: 700;
-        display: inline-flex;
-        align-items: center;
-    }
-
     .hsl-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -268,12 +215,6 @@
         font-size: 14px;
     }
 
-    .pagination-wrap {
-        margin-top: 20px;
-        display: flex;
-        justify-content: flex-end;
-    }
-
     @media (max-width: 992px) {
         .hsl-grid {
             grid-template-columns: repeat(2, 1fr);
@@ -298,55 +239,34 @@
         </p>
     </div>
 
-    <form action="{{ route('peserta.hasil.index') }}" method="GET"
-        class="hsl-filter-form">
-
-        <select name="turnamen_id" class="hsl-select">
-            <option value="">Semua Turnamen</option>
-
-            @foreach ($tournaments as $t)
-                <option value="{{ $t->id }}"
-                    {{ request('turnamen_id') == $t->id ? 'selected' : '' }}>
-                    {{ $t->nama_turnamen }}
-                </option>
-            @endforeach
-        </select>
-
-        <input type="text"
-            name="search"
-            value="{{ request('search') }}"
-            placeholder="Cari nama tim pemenang atau turnamen..."
-            class="hsl-input">
-
-        <button type="submit" class="hsl-btn">Filter</button>
-
-        @if (request()->hasAny(['turnamen_id', 'search']))
-            <a href="{{ route('peserta.hasil.index') }}"
-                class="hsl-btn-reset">Reset</a>
-        @endif
-    </form>
-
     <div class="hsl-grid">
-        @forelse ($results as $hasil)
+        @forelse ($hasil as $item)
 
-            @php
-                $turnamen = $hasil->turnamen ?? ($hasil->jadwalPertandingan->turnamen ?? null);
-                $kategori = $turnamen->kategoriKompetisi ?? null;
-                $game = $kategori->game ?? null;
-                $peserta1 = $hasil->jadwalPertandingan?->peserta1;
-                $peserta2 = $hasil->jadwalPertandingan?->peserta2;
-                $namaPeserta1 = $peserta1->nama_tim ?? 'Peserta 1';
-                $namaPeserta2 = $peserta2->nama_tim ?? 'Peserta 2';
+        @php
+    $turnamen = $item->turnamen ?? $item->jadwalPertandingan?->turnamen;
+    $kategori = $turnamen?->kategoriKompetisi;
+    $game = $kategori?->game;
 
-                $pemenangObj = $hasil->pemenang;
+    $peserta1 = $item->jadwalPertandingan?->peserta1;
+    $peserta2 = $item->jadwalPertandingan?->peserta2;
 
-                $namaPemenang = $pemenangObj->nama_tim
-                    ?? ($pemenangObj?->detailPendaftaran?->first()?->nama_anggota)
-                    ?? 'Belum Ditentukan';
+    $namaPeserta1 = $peserta1?->nama_tim
+        ?? $peserta1?->detailPendaftaran?->first()?->nama_anggota
+        ?? 'Peserta 1';
 
-                $skor1 = $hasil->skor_peserta_1 ?? 0;
-                $skor2 = $hasil->skor_peserta_2 ?? 0;
-            @endphp
+    $namaPeserta2 = $peserta2?->nama_tim
+        ?? $peserta2?->detailPendaftaran?->first()?->nama_anggota
+        ?? 'Peserta 2';
+
+    $pemenangObj = $item->pemenang;
+
+    $namaPemenang = $pemenangObj?->nama_tim
+        ?? $pemenangObj?->detailPendaftaran?->first()?->nama_anggota
+        ?? 'Belum Ditentukan';
+
+    $skor1 = $item->skor_peserta_1 ?? 0;
+    $skor2 = $item->skor_peserta_2 ?? 0;
+    @endphp
 
             <div class="hsl-card">
                 <div>
@@ -405,10 +325,6 @@
         @endforelse
     </div>
 
-    @if (method_exists($results, 'links'))
-        <div class="pagination-wrap">
-            {{ $results->links() }}
-        </div>
-    @endif
+    @include('components.pagination', ['paginator' => $hasil])
 </div>
 @endsection
