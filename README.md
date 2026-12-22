@@ -199,17 +199,37 @@ cp .env.example .env
 php artisan key:generate
 
 4. Atur koneksi database di .env
+ ```ini
 DB_DATABASE=postgres
 DB_USERNAME=postgres.ticuptzpwhidllwyzswz
 DB_PASSWORD=pplwanjaymabar
+```
 
-5. Migrasi dan seeder
+6. Konfigurasi Supabase Storage (bukti pembayaran)
+Tambahkan variabel berikut ke .env
+ ```ini
+SUPABASE_URL=https://ticuptzpwhidllwyzswz.supabase.co
+SUPABASE_SECRET_KEY=sb_secret_0CIcZ0YtqPksaJWmGf1Cpw_JF2H0YVs
+SUPABASE_STORAGE_BUCKET=bukti-pembayaran
+```
+
+7. Migrasi dan seeder
 php artisan migrate --seed
 
-6. Jalankan aplikasi
+8. Jalankan aplikasi
 php artisan serve
 
-7. Buka http://127.0.0.1:8000.
+9. Buka http://127.0.0.1:8000.
+
+### Catatan SSL (Windows / Laragon / XAMPP)
+Jika saat upload atau membuka bukti pembayaran muncul **cURL error 60**:
+1. Download `cacert.pem` dari https://curl.se/ca/cacert.pem
+2. Simpan di folder SSL PHP (contoh: `C:\laragon\etc\ssl\cacert.pem`).
+3. Buka `php.ini`, lalu aktifkan dan isi:
+   ```ini
+   curl.cainfo = "C:\laragon\etc\ssl\cacert.pem"
+   openssl.cafile = "C:\laragon\etc\ssl\cacert.pem"
+
 
 ## Daftar Akun Seeder
 
