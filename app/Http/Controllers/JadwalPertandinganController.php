@@ -164,7 +164,7 @@ class JadwalPertandinganController extends Controller
             });
         }
 
-        $schedules = $query->latest()->paginate(9)->withQueryString();
+        $schedules = $query->latest()->paginate(10)->withQueryString();
 
         return view('peserta.jadwal.index', compact('schedules', 'tournaments'));
     }
@@ -175,7 +175,7 @@ class JadwalPertandinganController extends Controller
         'turnamen.kategoriKompetisi.game',
         ])
             ->latest()
-            ->paginate(9);
+            ->paginate(10);
 
     return view('guest.jadwal-pertandingan', compact('schedules'));
     }
