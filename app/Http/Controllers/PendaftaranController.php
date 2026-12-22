@@ -183,9 +183,9 @@ class PendaftaranController extends Controller
                 });
         }
 
-    $pendaftaran = $query->latest()->paginate(10)->withQueryString();
+$pendaftaran = $query->latest()->paginate(10)->withQueryString();
 
-    return view('pendaftaran.index', compact(
+return view('pendaftaran.index', compact(
         'pendaftaran',
         'totalCount',
         'pendingCount',

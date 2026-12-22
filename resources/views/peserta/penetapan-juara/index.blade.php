@@ -270,6 +270,6 @@
         @endforelse
     </div>
 
-        @include('components.pagination', ['paginator' => $turnamen])
+   @include('components.pagination', ['paginator' => $turnamen])
 </div>
 @endsection

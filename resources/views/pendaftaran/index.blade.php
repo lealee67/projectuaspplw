@@ -309,6 +309,64 @@
         margin-bottom: 14px;
     }
 
+    .pagination-wrapper {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    }
+
+    .pagination-info {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .custom-pagination {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .page-btn {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--white);
+        color: var(--navy);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .page-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .page-btn:hover:not(.disabled) {
+        border-color: var(--gold);
+        color: var(--navy);
+        background: #FFFBF0;
+    }
+
+    .page-btn.active {
+        background: var(--navy);
+        color: white;
+        border-color: var(--navy);
+    }
+
+    .page-btn.disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
     @media (max-width: 768px) {
         .summary-strip {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -571,8 +629,8 @@
             </table>
         </div>
     </div>
-    @include('components.pagination', ['paginator' => $pendaftaran])
-    </div>
+@include('components.pagination', ['paginator' => $pendaftaran])
+</div>
 @endsection
 
 @push('scripts')

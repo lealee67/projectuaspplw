@@ -282,7 +282,7 @@
 </style>
 @endpush
 
-@section('content')
+ @section('content')
 <div class="hsl-wrapper">
     <div class="hsl-header">
         <div class="hsl-label">Rekap Pertandingan</div>
@@ -321,14 +321,18 @@
     </form>
 
     <div class="hsl-grid">
-        @forelse ($results as $hasil)
+        @forelse ($hasil as $itemHasil)
 
             @php
-                $turnamen = $hasil->turnamen ?? ($hasil->jadwalPertandingan->turnamen ?? null);
+                $turnamen = $itemHasil->turnamen
+                    ?? ($itemHasil->jadwalPertandingan->turnamen ?? null);
+
                 $kategori = $turnamen->kategoriKompetisi ?? null;
                 $game = $kategori->game ?? null;
-                $peserta1 = $hasil->jadwalPertandingan?->peserta1;
-                $peserta2 = $hasil->jadwalPertandingan?->peserta2;
+
+                $peserta1 = $itemHasil->jadwalPertandingan?->peserta1;
+                $peserta2 = $itemHasil->jadwalPertandingan?->peserta2;
+
                 $namaPeserta1 = $peserta1?->nama_tim
                     ?? $peserta1?->detailPendaftaran?->first()?->nama_anggota
                     ?? 'Peserta 1';
@@ -337,14 +341,14 @@
                     ?? $peserta2?->detailPendaftaran?->first()?->nama_anggota
                     ?? 'Peserta 2';
 
-                $pemenangObj = $hasil->pemenang;
+                $pemenangObj = $itemHasil->pemenang;
 
-                $namaPemenang = $pemenangObj->nama_tim
-                    ?? ($pemenangObj?->detailPendaftaran?->first()?->nama_anggota)
+                $namaPemenang = $pemenangObj?->nama_tim
+                    ?? $pemenangObj?->detailPendaftaran?->first()?->nama_anggota
                     ?? 'Belum Ditentukan';
 
-                $skor1 = $hasil->skor_peserta_1 ?? 0;
-                $skor2 = $hasil->skor_peserta_2 ?? 0;
+                $skor1 = $itemHasil->skor_peserta_1 ?? 0;
+                $skor2 = $itemHasil->skor_peserta_2 ?? 0;
             @endphp
 
             <div class="hsl-card">
@@ -386,15 +390,15 @@
                         <span class="match-team-score">{{ $skor1 }}</span>
                     </div>
 
-    <div class="match-vs">VS</div>
+                    <div class="match-vs">VS</div>
 
-    <div class="match-team">
-        <div class="match-team-name">
-            {{ $namaPeserta2 }}
-        </div>
-        <span class="match-team-score">{{ $skor2 }}</span>
-    </div>
-</div>
+                    <div class="match-team">
+                        <div class="match-team-name">
+                            {{ $namaPeserta2 }}
+                        </div>
+                        <span class="match-team-score">{{ $skor2 }}</span>
+                    </div>
+                </div>
             </div>
 
         @empty
@@ -404,6 +408,6 @@
         @endforelse
     </div>
 
-    @include('components.pagination', ['paginator' => $results])
+    @include('components.pagination', ['paginator' => $hasil])
 </div>
 @endsection

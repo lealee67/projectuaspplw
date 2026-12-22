@@ -354,10 +354,6 @@
         @endforelse
     </div>
 
-    @if (method_exists($schedules, 'links'))
-        <div class="pagination-wrap">
-            {{ $schedules->links() }}
-        </div>
-    @endif
+    @include('components.pagination', ['paginator' => $schedules])
 </div>
 @endsection

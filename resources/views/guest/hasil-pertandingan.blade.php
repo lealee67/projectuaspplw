@@ -237,9 +237,5 @@
         @endforelse
     </div>
 
-    <div class="hasil-pagination">
-        {{ $hasil->links() }}
-    </div>
-
 </div>
 @endsection

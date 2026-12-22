@@ -137,7 +137,7 @@
                 <tbody>
                     @forelse ($pendaftaran as $p)
                         <tr>
-                            <td class="text-muted">{{ $loop->iteration }}</td>
+                            <td class="text-muted">{{ $pendaftaran->firstItem() + $loop->index }}</td>
                             <td class="fw-bold text-dark">{{ $p->nama_tim ?? '-' }}</td>
                             <td>{{ $p->turnamen->nama_turnamen ?? '-' }}</td>
                             <td>{{ $p->user->nama ?? '-' }}</td>
@@ -176,6 +176,7 @@
             </table>
         </div>
     </div>
+    @include('components.pagination', ['paginator' => $pendaftaran])
 
 </div>
 @endsection
